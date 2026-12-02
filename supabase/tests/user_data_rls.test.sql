@@ -137,6 +137,7 @@ select throws_ok(
     where user_id = tests.get_supabase_uid('user1@test.com')
   $$,
   '42501',
+  null,
   'User 1 cannot delete their own profile'
 );
 select lives_ok(
@@ -152,6 +153,7 @@ select throws_ok(
     where user_id = tests.get_supabase_uid('user1@test.com')
   $$,
   '42501',
+  null,
   'User 1 cannot delete their own nutrition goals'
 );
 select lives_ok(
@@ -180,6 +182,7 @@ select throws_ok(
     where user_id = tests.get_supabase_uid('user1@test.com')
   $$,
   '42501',
+  null,
   'User 1 cannot change profile ownership'
 );
 select throws_ok(
@@ -189,6 +192,7 @@ select throws_ok(
     where user_id = tests.get_supabase_uid('user1@test.com')
   $$,
   '42501',
+  null,
   'User 1 cannot change nutrition-goal ownership'
 );
 select throws_ok(
@@ -198,6 +202,7 @@ select throws_ok(
     where id = '00000000-0000-0000-0000-000000000001'::uuid
   $$,
   '42501',
+  null,
   'User 1 cannot change food-entry ownership'
 );
 
@@ -207,6 +212,7 @@ select throws_ok(
     values (tests.get_supabase_uid('user2@test.com'), 'Cross-user profile')
   $$,
   '42501',
+  null,
   'User 1 cannot insert User 2 profile data'
 );
 select throws_ok(
@@ -215,6 +221,7 @@ select throws_ok(
     values (tests.get_supabase_uid('user2@test.com'), 2000, 100, 250, 70)
   $$,
   '42501',
+  null,
   'User 1 cannot insert User 2 nutrition goals'
 );
 select throws_ok(
@@ -227,6 +234,7 @@ select throws_ok(
     )
   $$,
   '42501',
+  null,
   'User 1 cannot insert User 2 food data'
 );
 
@@ -235,11 +243,13 @@ select throws_ok(
 select throws_ok(
   $$ delete from public.profiles where user_id = tests.get_supabase_uid('user2@test.com') $$,
   '42501',
+  null,
   'User 1 cannot delete User 2 profile data'
 );
 select throws_ok(
   $$ delete from public.nutrition_goals where user_id = tests.get_supabase_uid('user2@test.com') $$,
   '42501',
+  null,
   'User 1 cannot delete User 2 nutrition goals'
 );
 select lives_ok(
@@ -301,6 +311,7 @@ select throws_ok(
     where user_id = tests.get_supabase_uid('user2@test.com')
   $$,
   '42501',
+  null,
   'User 2 cannot delete their own profile'
 );
 select lives_ok(
@@ -316,6 +327,7 @@ select throws_ok(
     where user_id = tests.get_supabase_uid('user2@test.com')
   $$,
   '42501',
+  null,
   'User 2 cannot delete their own nutrition goals'
 );
 select lives_ok(
@@ -351,6 +363,7 @@ select throws_ok(
     where user_id = tests.get_supabase_uid('user2@test.com')
   $$,
   '42501',
+  null,
   'User 2 cannot change profile ownership'
 );
 select throws_ok(
@@ -360,6 +373,7 @@ select throws_ok(
     where user_id = tests.get_supabase_uid('user2@test.com')
   $$,
   '42501',
+  null,
   'User 2 cannot change nutrition-goal ownership'
 );
 select throws_ok(
@@ -369,17 +383,20 @@ select throws_ok(
     where food_name = 'User 2 snack'
   $$,
   '42501',
+  null,
   'User 2 cannot change food-entry ownership'
 );
 
 select throws_ok(
   $$ delete from public.profiles where user_id = tests.get_supabase_uid('user1@test.com') $$,
   '42501',
+  null,
   'User 2 cannot delete User 1 profile data'
 );
 select throws_ok(
   $$ delete from public.nutrition_goals where user_id = tests.get_supabase_uid('user1@test.com') $$,
   '42501',
+  null,
   'User 2 cannot delete User 1 nutrition goals'
 );
 select lives_ok(
@@ -422,16 +439,19 @@ set local role anon;
 select throws_ok(
   $$ select count(*) from public.profiles $$,
   '42501',
+  null,
   'Anonymous users cannot read profiles'
 );
 select throws_ok(
   $$ select count(*) from public.nutrition_goals $$,
   '42501',
+  null,
   'Anonymous users cannot read nutrition goals'
 );
 select throws_ok(
   $$ select count(*) from public.food_entries $$,
   '42501',
+  null,
   'Anonymous users cannot read food entries'
 );
 
@@ -441,6 +461,7 @@ select throws_ok(
     values (null, 'Anonymous profile')
   $$,
   '42501',
+  null,
   'Anonymous users cannot insert profiles'
 );
 select throws_ok(
@@ -449,6 +470,7 @@ select throws_ok(
     values (null)
   $$,
   '42501',
+  null,
   'Anonymous users cannot insert nutrition goals'
 );
 select throws_ok(
@@ -458,6 +480,7 @@ select throws_ok(
     ) values (null, date '2026-01-01', 'Anonymous entry', 'Snacks', 1, 'servings', 100)
   $$,
   '42501',
+  null,
   'Anonymous users cannot insert food entries'
 );
 
