@@ -1,0 +1,5 @@
+.founding-member-card { align-items: center; background: var(--dashboard-mint); border: 1px solid transparent; border-radius: 16px; display: flex; justify-content: space-between; margin-bottom: 20px; padding: 21px 28px; }
+.founding-member-card h2 { font-size: 23px; letter-spacing: -.055em; margin: 0; }
+.founding-member-card p:not(.dashboard-kicker) { color: #587365; font-size: 12px; line-height: 1.5; margin: 8px 0 0; max-width: 560px; }
+.founding-member-badge { background: #fff; border-radius: 999px; color: #5e806b; flex: 0 0 auto; font-size: 10px; font-weight: 800; letter-spacing: .08em; padding: 8px 11px; text-transform: uppercase; }
+@media (max-width: 650px) { .founding-member-card { align-items: flex-start; gap: 15px; padding: 20px 21px; }.founding-member-card h2 { font-size: 21px; }.founding-member-badge { margin-top: 2px; } }

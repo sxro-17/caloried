@@ -3,6 +3,7 @@ import './Profile.css'
 import DashboardSidebar from './DashboardSidebar'
 import { getInitials, type ProfileData } from './profileData'
 import { useUserData } from './UserDataContext'
+import FoundingMemberSection from './FoundingMemberSection'
 
 type ProfileErrors = Partial<Record<keyof ProfileData, string>>
 
@@ -70,6 +71,7 @@ function Profile() {
     <div className="dashboard-shell profile-shell">
       <DashboardSidebar active="profile" />
       <main className="dashboard-main profile-main">
+        <FoundingMemberSection />
         {storageWarning && <p className="storage-warning" role="alert">{storageWarning}</p>}
         {profileSaving && <p role="status">Saving your profile…</p>}
         <header className="profile-page-header"><div><p className="dashboard-kicker">Your account</p><h1>Profile</h1><p className="profile-description">Manage your personal information and nutrition preferences.</p></div></header>
