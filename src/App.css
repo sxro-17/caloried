@@ -1,5 +1,6 @@
-.site-shell { --mint: #d9f2e7; --mint-deep: #c3e8d7; --navy: #111827; --line: rgba(17, 24, 39, .16); background: var(--mint); color: var(--navy); overflow: hidden; }
+.site-shell { --mint: #d9f2e7; --mint-deep: #c3e8d7; --navy: #111827; --line: rgba(17, 24, 39, .16); background: var(--mint); color: var(--navy); }
 .site-header, .hero-section, .features-section, .about-section, .site-footer { margin: 0 auto; width: min(1240px, calc(100% - 96px)); }
+.site-footer-shell { background: #fff; width: 100%; }
 .site-header { align-items: center; background: var(--white, #fff); display: flex; justify-content: space-between; padding: 24px 30px; width: 100%; }
 .header-logo { display: block; height: 42px; width: 92px; }.header-logo img { height: 100%; object-fit: contain; width: 100%; }
 .main-nav { align-items: center; display: flex; gap: 34px; }.main-nav a { color: rgba(17,24,39,.7); font-size: 12px; font-weight: 700; }.main-nav a:hover, .main-nav .active { color: var(--navy); }.nav-cta { background: var(--navy); border-radius: 999px; color: #fff !important; padding: 13px 20px; }
@@ -33,7 +34,25 @@
 .site-footer p { color: rgba(17,24,39,.68); font-size: 12px; justify-self: center; }
 .site-footer > span { color: rgba(17,24,39,.68); font-size: 12px; justify-self: end; }
 
+/* Landing-page motion stays visible by default, then progressively reveals only after JS is ready. */
+.motion-ready .reveal { opacity: 0; transform: translateY(22px); transition: opacity .65s ease, transform .65s ease; }
+.motion-ready .reveal.is-visible { opacity: 1; transform: none; }
+.motion-ready .feature-card:nth-child(2) { transition-delay: .08s; }
+.motion-ready .feature-card:nth-child(3) { transition-delay: .16s; }
+.motion-ready .feature-card:nth-child(4) { transition-delay: .24s; }
+.button { justify-content: center; min-width: 140px; }
+.hero-copy .button, .cta-section .button { font-size: 16px; font-weight: 600; }
+.button span, .feature-arrow { display: none; }
+.header-logo img { display: block; height: 100%; max-width: 100%; object-fit: contain; width: auto; }
+.site-footer { min-height: 94px; position: relative; z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .motion-ready .reveal, .motion-ready .reveal.is-visible { opacity: 1; transform: none; transition: none; }
+}
+
 @media (max-width: 800px) {
+  .site-footer { width: min(calc(100% - 40px), 560px); }
   .cookie-features-left { left: -50px; top: -50px; width: 85px; }
   .cookie-features-right { bottom: -48px; right: -24px; width: 105px; }
   .feature-card { min-height: 245px; }

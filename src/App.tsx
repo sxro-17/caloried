@@ -28,6 +28,31 @@ const features = [
 function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   useEffect(() => {
+    const shell = document.querySelector<HTMLElement>('.site-shell')
+    if (!shell) return
+
+    shell.classList.add('motion-ready')
+    shell.querySelectorAll<HTMLElement>('.eyebrow, h1, h2, .hero-description, .about-copy > p:not(.eyebrow), .button').forEach((element) => element.classList.add('reveal'))
+    const animatedElements = shell.querySelectorAll<HTMLElement>('.reveal')
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      animatedElements.forEach((element) => element.classList.add('is-visible'))
+      return
+    }
+
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        entry.target.classList.add('is-visible')
+        currentObserver.unobserve(entry.target)
+      })
+    }, { threshold: 0.12 })
+
+    animatedElements.forEach((element) => observer.observe(element))
+    return () => observer.disconnect()
+  }, [])
+  useEffect(() => {
     if (!mobileMenuOpen) return
     function closeOnEscape(event: KeyboardEvent) { if (event.key === 'Escape') setMobileMenuOpen(false) }
     document.addEventListener('keydown', closeOnEscape)
@@ -55,10 +80,10 @@ function LandingPage() {
       <main>
         <section className="hero-section" id="home">
           <div className="hero-copy">
-            <p className="eyebrow">A simpler way to eat well</p>
-            <h1>make every bite <em>calculated.</em></h1>
+            <p className="eyebrow reveal">A simpler way to eat well</p>
+            <h1 className="reveal">make every bite <em>calculated.</em></h1>
             <p className="hero-description">Calorie’d makes keeping track of your food feel clear, calm, and completely yours.</p>
-            <a className="button button-dark" href="/dashboard">Get Started <span aria-hidden="true">↗</span></a>
+            <a className="button button-dark" href="/dashboard">Get Started</a>
           </div>
 
           <div className="hero-art" aria-hidden="true">
@@ -80,15 +105,14 @@ function LandingPage() {
           <img className="cookie cookie-features-left" src={cookieSrc} alt="" aria-hidden="true" />
           <img className="cookie cookie-features-right" src={cookieSrc} alt="" aria-hidden="true" />
           <div className="section-heading">
-            <p className="eyebrow">Everything in one place</p>
-            <h2>Small choices.<br /><em>Big difference.</em></h2>
+            <p className="eyebrow reveal">Everything in one place</p>
+            <h2 className="reveal">Small choices.<br /><em>Big difference.</em></h2>
           </div>
           <div className="feature-grid">
             {features.map((feature) => (
-              <article className="feature-card" key={feature.title}>
+              <article className="feature-card reveal" key={feature.title}>
                 <h3>{feature.title}</h3>
                 <p>{feature.description}</p>
-                <span className="feature-arrow" aria-hidden="true">↗</span>
               </article>
             ))}
           </div>
@@ -102,7 +126,7 @@ function LandingPage() {
           </div>
           <div className="about-copy">
             <p className="eyebrow">About Calorie’d</p>
-            <h2>A little more mindful.<br /><em>A lot more you.</em></h2>
+            <h2 className="reveal">A little more mindful.<br /><em>A lot more you.</em></h2>
             <p>Calorie’d is a simple calorie-tracking tool designed to help you understand your food, reach your goals, and build healthier habits one meal at a time.</p>
             <a className="text-link" href="#get-started">Learn more about us <span aria-hidden="true">↗</span></a>
           </div>
@@ -111,16 +135,18 @@ function LandingPage() {
         <section className="cta-section" id="get-started">
           <img className="cookie cookie-cta-left" src={cookieSrc} alt="" aria-hidden="true" />
           <img className="cookie cookie-cta-right" src={cookieSrc} alt="" aria-hidden="true" />
-          <p className="eyebrow">Ready when you are</p>
-          <h2>Start making<br /><em>every bite count.</em></h2>
-          <a className="button button-light" href="/dashboard">Get Started <span aria-hidden="true">↗</span></a>
+          <p className="eyebrow reveal">Ready when you are</p>
+          <h2 className="reveal">Start making<br /><em>every bite count.</em></h2>
+          <a className="button button-light" href="/dashboard">Get Started</a>
         </section>
       </main>
 
-      <footer className="site-footer">
+      <footer className="site-footer-shell">
+        <div className="site-footer">
         <a className="header-logo" href="#home"><img src={logoSrc} alt="Calorie’d" /></a>
         <p>make every bite calculated.</p>
         <span>© 2026 Calorie’d</span>
+        </div>
       </footer>
     </div>
   )
