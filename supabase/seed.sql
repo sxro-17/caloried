@@ -60,7 +60,10 @@ as $$
 declare
   authenticated_user_id uuid;
 begin
-  select id into authenticated_user_id from auth.users where email = p_email limit 1;
+  -- Keep the role-switching function invoker-secure. The privileged lookup is
+  -- isolated in the SECURITY DEFINER helper above, so authenticated never
+  -- receives direct access to auth.users.
+  select tests.get_supabase_uid(p_email) into authenticated_user_id;
   if authenticated_user_id is null then
     raise exception 'No local test user exists for %', p_email;
   end if;
