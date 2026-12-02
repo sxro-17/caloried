@@ -393,7 +393,7 @@ security definer
 set search_path = ''
 as $$
   with program as (
-    select enrollment_open, max_slots
+    select enrollment_open, opened_at, closed_at, max_slots
     from public.founding_program_config
     where program_key = 'founding_100'
   ),
