@@ -39,10 +39,12 @@ $$;
 create or replace function tests.authenticate_as_service_role()
 returns void
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 begin
+  -- These helpers are intentionally invoker-security: the SQL test session
+  -- starts as postgres, and only that privileged session may switch roles.
   perform pg_catalog.set_config('request.jwt.claims', '{"role":"service_role"}', true);
   perform pg_catalog.set_config('request.jwt.claim.role', 'service_role', true);
   perform pg_catalog.set_config('role', 'service_role', true);
@@ -52,7 +54,7 @@ $$;
 create or replace function tests.authenticate_as(p_email text)
 returns void
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare
@@ -76,7 +78,7 @@ $$;
 create or replace function tests.clear_authentication()
 returns void
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 begin
