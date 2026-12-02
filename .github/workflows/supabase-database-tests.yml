@@ -58,8 +58,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          service_role_key="$(supabase status -o env | sed -n 's/^SERVICE_ROLE_KEY=//p')"
+          service_role_key="$(supabase status -o env | awk -F= '$1 == "SERVICE_ROLE_KEY" {print substr($0, index($0, "=") + 1); exit}')"
+          service_role_key="${service_role_key//$'\r'/}"
+          service_role_key="${service_role_key#\"}"
+          service_role_key="${service_role_key%\"}"
+          service_role_key="${service_role_key#\'}"
+          service_role_key="${service_role_key%\'}"
           test -n "$service_role_key"
+          [[ "$service_role_key" == ey*.*.* ]]
+          [[ "$service_role_key" != *[!A-Za-z0-9._-]* ]]
           echo "::add-mask::$service_role_key"
           {
             echo "FOUNDING_TEST_DISPOSABLE=true"
