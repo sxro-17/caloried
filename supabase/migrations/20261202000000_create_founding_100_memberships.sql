@@ -297,7 +297,7 @@ begin
 
     select * into slot_row
     from public.founding_slot_allocations
-    where allocation_event_id is null
+    where verification_event_id is null
       and slot_number <= program.max_slots
     order by slot_number
     limit 1
@@ -400,7 +400,7 @@ as $$
   allocated as (
     select count(*)::integer as total
     from public.founding_slot_allocations
-    where allocation_event_id is not null
+    where verification_event_id is not null
   ),
   pending as (
     select count(*)::integer as total

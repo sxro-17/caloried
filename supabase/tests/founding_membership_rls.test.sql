@@ -34,7 +34,7 @@ select is(
 select is((select enrollment_open from public.founding_program_config where program_key = 'founding_100'), false, 'Enrollment is closed by default');
 select is((select max_slots from public.founding_program_config where program_key = 'founding_100'), 100::smallint, 'Maximum founding slots is 100');
 select is((select count(*)::integer from public.founding_slot_allocations), 100, 'Exactly 100 slots exist');
-select is((select count(*)::integer from public.founding_slot_allocations where allocation_event_id is null), 100, 'All slots start unallocated');
+select is((select count(*)::integer from public.founding_slot_allocations where verification_event_id is null), 100, 'All slots start unallocated');
 
 select is(has_table_privilege('anon', 'public.founding_entitlements', 'SELECT'), false, 'PUBLIC and anonymous users cannot read entitlements');
 select is(has_table_privilege('anon', 'public.founding_entitlements', 'SELECT'), false, 'Anonymous users cannot read entitlements');
