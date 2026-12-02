@@ -9,7 +9,23 @@ select plan(79);
 
 select tests.create_supabase_user('user1@test.com');
 select tests.create_supabase_user('user2@test.com');
+select tests.create_supabase_user('insert-user1@test.com');
+select tests.create_supabase_user('insert-user2@test.com');
 select tests.authenticate_as_service_role();
+
+-- handle_new_user() provisions profile and nutrition-goal rows for every
+-- fixture user. Remove only the dedicated INSERT fixtures so their authorized
+-- INSERT operations test creation rather than duplicate primary keys.
+delete from public.profiles
+where user_id in (
+  tests.get_supabase_uid('insert-user1@test.com'),
+  tests.get_supabase_uid('insert-user2@test.com')
+);
+delete from public.nutrition_goals
+where user_id in (
+  tests.get_supabase_uid('insert-user1@test.com'),
+  tests.get_supabase_uid('insert-user2@test.com')
+);
 
 -- Keep the test deterministic if it is rerun in the same development test database.
 delete from public.food_entries
@@ -140,13 +156,15 @@ select throws_ok(
   null,
   'User 1 cannot delete their own profile'
 );
+select tests.authenticate_as('insert-user1@test.com');
 select lives_ok(
   $$
     insert into public.profiles (user_id, full_name)
-    values (tests.get_supabase_uid('user1@test.com'), 'User One')
+    values (tests.get_supabase_uid('insert-user1@test.com'), 'Profile Insert Fixture')
   $$,
-  'User 1 can insert their own profile'
+  'A dedicated authenticated fixture can insert its own profile'
 );
+select tests.authenticate_as('user1@test.com');
 select throws_ok(
   $$
     delete from public.nutrition_goals
@@ -156,13 +174,15 @@ select throws_ok(
   null,
   'User 1 cannot delete their own nutrition goals'
 );
+select tests.authenticate_as('insert-user1@test.com');
 select lives_ok(
   $$
     insert into public.nutrition_goals (user_id, calories, protein, carbohydrates, fat)
-    values (tests.get_supabase_uid('user1@test.com'), 2300, 128, 310, 76)
+    values (tests.get_supabase_uid('insert-user1@test.com'), 2300, 128, 310, 76)
   $$,
-  'User 1 can insert their own nutrition goals'
+  'A dedicated authenticated fixture can insert its own nutrition goals'
 );
+select tests.authenticate_as('user1@test.com');
 select lives_ok(
   $$
     insert into public.food_entries (
@@ -314,13 +334,15 @@ select throws_ok(
   null,
   'User 2 cannot delete their own profile'
 );
+select tests.authenticate_as('insert-user2@test.com');
 select lives_ok(
   $$
     insert into public.profiles (user_id, full_name)
-    values (tests.get_supabase_uid('user2@test.com'), 'User Two Updated')
+    values (tests.get_supabase_uid('insert-user2@test.com'), 'User Two Insert Fixture')
   $$,
-  'User 2 can insert their own profile'
+  'A second authenticated fixture can insert its own profile'
 );
+select tests.authenticate_as('user2@test.com');
 select throws_ok(
   $$
     delete from public.nutrition_goals
@@ -330,13 +352,15 @@ select throws_ok(
   null,
   'User 2 cannot delete their own nutrition goals'
 );
+select tests.authenticate_as('insert-user2@test.com');
 select lives_ok(
   $$
     insert into public.nutrition_goals (user_id, calories, protein, carbohydrates, fat)
-    values (tests.get_supabase_uid('user2@test.com'), 2150, 128, 310, 76)
+    values (tests.get_supabase_uid('insert-user2@test.com'), 2150, 128, 310, 76)
   $$,
-  'User 2 can insert their own nutrition goals'
+  'A second authenticated fixture can insert its own nutrition goals'
 );
+select tests.authenticate_as('user2@test.com');
 select lives_ok(
   $$
     delete from public.food_entries
