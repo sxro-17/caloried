@@ -291,7 +291,7 @@ select is(
 );
 select is(
   (select calories from public.nutrition_goals),
-  2100,
+  2100::numeric,
   'User 2 nutrition goals survived User 1 access attempts'
 );
 select is(
@@ -436,7 +436,7 @@ select is(
 );
 select is(
   (select calories from public.nutrition_goals),
-  2300,
+  2300::numeric,
   'User 1 nutrition goals survived User 2 access attempts'
 );
 select is(
