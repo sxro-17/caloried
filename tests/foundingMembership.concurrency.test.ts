@@ -37,17 +37,26 @@ function summarizeSetupError(error: unknown) {
   return `code=${String(details.code ?? 'none')} status=${String(details.status ?? 'none')} message=${message}`
 }
 
-async function runSetupOperation<T>(label: string, operation: () => Promise<{ data: T; error: unknown }>) {
+type SetupResponse = { data: unknown; error: unknown; count?: number | null }
+
+export async function runSetupOperation<T extends SetupResponse>(label: string, operation: () => Promise<T>) {
   console.info(`[founding-concurrency] ${label}: started`)
   try {
     const result = await operation()
     if (result.error) throw result.error
     console.info(`[founding-concurrency] ${label}: completed`)
-    return result.data
+    return result
   } catch (error) {
     console.error(`[founding-concurrency] ${label}: failed (${summarizeSetupError(error)})`)
     throw new Error(`Founding concurrency setup failed during ${label}.`)
   }
+}
+
+export function requireCount(label: string, response: SetupResponse) {
+  if (typeof response.count !== 'number') {
+    throw new Error(`${label} did not return an exact numeric count.`)
+  }
+  return response.count
 }
 
 describeDisposable('founding membership concurrency', () => {
@@ -62,32 +71,40 @@ describeDisposable('founding membership concurrency', () => {
     assertServiceRoleKey(key)
     admin = createClient(url, key.trim(), { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } })
 
-    const config = await runSetupOperation('read program configuration', () => admin
+    const configResponse = await runSetupOperation('read program configuration', () => admin
       .from('founding_program_config')
       .select('enrollment_open, opened_at, closed_at, max_slots')
       .eq('program_key', 'founding_100')
       .maybeSingle())
+    const config = configResponse.data as {
+      enrollment_open: boolean
+      opened_at: string | null
+      closed_at: string | null
+      max_slots: number
+    } | null
     if (!config || config.enrollment_open || config.opened_at || config.closed_at || config.max_slots !== 100) {
       throw new Error('Disposable database is not in the expected closed, empty Founding 100 state.')
     }
 
-    const slots = await runSetupOperation('read slot allocation state', () => admin
+    const slotsResponse = await runSetupOperation('read slot allocation state', () => admin
       .from('founding_slot_allocations')
       .select('slot_number, verification_event_id'))
+    const slots = slotsResponse.data as Array<{ slot_number: number; verification_event_id: number | null }> | null
+    if (!slots) throw new Error('Disposable database returned no slot allocation rows.')
     if (slots.length !== 100 || slots.some((slot) => slot.verification_event_id !== null)) {
       throw new Error('Disposable database must contain exactly 100 unallocated slots.')
     }
 
-    const entitlementQuery = await runSetupOperation('read entitlement state', () => admin
+    const entitlementResponse = await runSetupOperation('read entitlement state', () => admin
       .from('founding_entitlements')
       .select('user_id', { count: 'exact', head: true }))
-    const entitlementCount = entitlementQuery.count
+    const entitlementCount = requireCount('Founding entitlement state', entitlementResponse)
     if (entitlementCount !== 0) throw new Error('Disposable database must not contain founding entitlements.')
 
-    const eventQuery = await runSetupOperation('read verification event state', () => admin
+    const eventResponse = await runSetupOperation('read verification event state', () => admin
       .from('founding_verification_events')
       .select('event_id', { count: 'exact', head: true }))
-    const eventCount = eventQuery.count
+    const eventCount = requireCount('Founding verification event state', eventResponse)
     if (eventCount !== 0) throw new Error('Disposable database must not contain verification events.')
 
     await runSetupOperation('disable processing grace period for test', () => admin
@@ -98,25 +115,29 @@ describeDisposable('founding membership concurrency', () => {
     await runSetupOperation('open disposable enrollment', () => admin.rpc('open_founding_enrollment'))
 
     await Promise.all(Array.from({ length: 101 }, async (_, index) => {
-      const data = await runSetupOperation(`create eligible test user ${index + 1}`, () => admin.auth.admin.createUser({
+      const userResponse = await runSetupOperation(`create eligible test user ${index + 1}`, () => admin.auth.admin.createUser({
         email: `founding-concurrency-${Date.now()}-${index}@example.test`,
         password: 'FoundingTestPassword123!',
         email_confirm: true,
       }))
-      if (!data.user) throw new Error(`Test user ${index + 1} was not created.`)
-      userIds.push(data.user.id)
+      const user = (userResponse.data as { user?: { id: string } } | null)?.user
+      if (!user) throw new Error(`Test user ${index + 1} was not created.`)
+      userIds.push(user.id)
     }))
-  })
+  }, 30000)
 
   afterAll(async () => {
     if (!admin || userIds.length === 0) return
-    const cleanupResults = await Promise.allSettled(userIds.map((userId) => admin.auth.admin.deleteUser(userId)))
+    const cleanupResults = await Promise.allSettled(userIds.map(async (userId) => {
+      const { error } = await admin.auth.admin.deleteUser(userId)
+      if (error) throw error
+    }))
     const cleanupFailure = cleanupResults.find((result) => result.status === 'rejected')
     if (cleanupFailure?.status === 'rejected') {
       console.error(`[founding-concurrency] cleanup failed (${summarizeSetupError(cleanupFailure.reason)})`)
       throw new Error('Founding concurrency test cleanup failed.')
     }
-  })
+  }, 30000)
 
   it('allocates exactly 100 slots under concurrent worker calls and rejects the 101st', async () => {
     const workerResults = await Promise.all(
