@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import './Dashboard.css'
-import logoSrc from './assets/caloried-logo.svg'
+import Logo from './Logo'
 import { getInitials } from './profileData'
 import { useUserData } from './UserDataContext'
 import { useAuth } from './auth/useAuth'
@@ -45,7 +45,7 @@ function DashboardSidebar({ active }: { active: 'dashboard' | 'food' | 'history'
   }
   return (
     <aside className={`dashboard-sidebar ${menuOpen ? 'menu-open' : ''}`}>
-      <a className="dashboard-logo" href="/" aria-label="Back to Calorie’d home"><img src={logoSrc} alt="Calorie’d" /></a>
+      <Logo className="dashboard-logo" size="dashboard" href="/" aria-label="Back to Calorie’d home" />
       <button className="dashboard-mobile-menu-button" type="button" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} aria-controls="dashboard-navigation" onClick={() => setMenuOpen((open) => !open)}><span /><span /><span /></button>
       <nav className="dashboard-nav" id="dashboard-navigation" aria-label="Dashboard navigation">
         <a className={`dashboard-nav-item ${active === 'dashboard' ? 'active' : ''}`} href="/dashboard"><Icon name="dashboard" />Dashboard</a>

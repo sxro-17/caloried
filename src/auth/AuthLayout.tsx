@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
-import logoSrc from '../assets/caloried-logo.svg'
+import Logo from '../Logo'
 import FoundingAvailability from '../FoundingAvailability'
 
 function AuthLayout({ title, eyebrow, description, children }: { title: string; eyebrow: string; description: string; children: ReactNode }) {
   return (
     <main className="auth-page">
-      <a className="auth-logo" href="/" aria-label="Back to Calorie’d home"><img src={logoSrc} alt="Calorie’d" /></a>
+      <Logo className="auth-logo" size="auth" href="/" aria-label="Back to Calorie’d home" />
       <section className="auth-card" aria-labelledby="auth-title">
         <p className="auth-eyebrow">{eyebrow}</p>
         <h1 id="auth-title">{title}</h1>

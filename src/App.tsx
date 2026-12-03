@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import './App.css'
-import logoSrc from './assets/caloried-logo.svg'
+import Logo from './Logo'
 import cookieSrc from './assets/cookie-bite.svg'
 import { AuthProvider } from './auth/AuthProvider'
 import { UserDataProvider } from './UserDataProvider'
@@ -63,7 +63,7 @@ function LandingPage() {
   return (
     <div className="site-shell">
       <header className="site-header">
-        <a className="header-logo" href="#home" aria-label="Calorie’d home"><img src={logoSrc} alt="Calorie’d" /></a>
+        <Logo className="header-logo" href="#home" aria-label="Calorie’d home" />
         <nav className={`main-nav ${mobileMenuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
           <button className="mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileMenuOpen} aria-controls="landing-navigation" onClick={() => setMobileMenuOpen((open) => !open)}><span /><span /><span /></button>
           <div className="landing-navigation-links" id="landing-navigation">
@@ -143,7 +143,7 @@ function LandingPage() {
 
       <footer className="site-footer-shell">
         <div className="site-footer">
-        <a className="header-logo" href="#home"><img src={logoSrc} alt="Calorie’d" /></a>
+        <Logo className="header-logo" size="footer" href="#home" aria-label="Calorie’d home" />
         <p>make every bite calculated.</p>
         <span>© 2026 Calorie’d</span>
         </div>

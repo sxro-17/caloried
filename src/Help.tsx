@@ -21,11 +21,11 @@ const faqs = [
   },
   {
     question: 'How does localStorage save my information?',
-    answer: 'Calorie’d stores your food entries, profile details, and nutrition goals in your browser’s localStorage. This keeps the information available when you refresh or reopen the site in the same browser.',
+    answer: 'Guest food entries, profile details, and nutrition goals stay in this browser’s localStorage. When you are signed in, your account data synchronizes through your account instead.',
   },
   {
     question: 'Why does my data not synchronize across devices?',
-    answer: 'Your information is currently stored only in the browser you are using. Because there is no account or cloud database in Version 1, changes on one device are not shared with another device.',
+    answer: 'Guest-mode information is stored only in the browser you are using. Signed-in account data can synchronize through your account, while guest data remains isolated until you choose to import it.',
   },
 ]
 

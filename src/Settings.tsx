@@ -1,28 +1,12 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import DashboardSidebar from './DashboardSidebar'
-import { nutritionGoalLimits, type NutritionGoals } from './settingsData'
+import type { NutritionGoals } from './settingsData'
+import { goalFields, goalLabels as labels, goalUnits as units, goalsToForm, validateGoalForm, type GoalField, type GoalForm, type GoalErrors } from './nutritionGoalForm'
 import { useUserData } from './UserDataContext'
 import { useAuth } from './auth/useAuth'
 import { useGuestDataImport } from './GuestDataImportContext'
 import './Settings.css'
-
-type GoalField = keyof NutritionGoals
-type GoalForm = Record<GoalField, string>
-type GoalErrors = Partial<Record<GoalField, string>>
-
-const labels: Record<GoalField, string> = {
-  calories: 'Daily calorie goal',
-  protein: 'Protein goal',
-  carbohydrates: 'Carbohydrate goal',
-  fat: 'Fat goal',
-}
-
-const units: Record<GoalField, string> = { calories: 'kcal', protein: 'g', carbohydrates: 'g', fat: 'g' }
-
-function goalsToForm(goals: NutritionGoals): GoalForm {
-  return { calories: String(goals.calories), protein: String(goals.protein), carbohydrates: String(goals.carbohydrates), fat: String(goals.fat) }
-}
 
 function Settings() {
   const { user } = useAuth()
@@ -57,22 +41,14 @@ function SettingsGoalEditor({ goals, saveNutritionGoals }: { goals: NutritionGoa
   const updateField = (field: GoalField, value: string) => { setSaved(false); setForm((current) => ({ ...current, [field]: value })); setErrors((current) => ({ ...current, [field]: undefined })) }
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const nextErrors: GoalErrors = {}
-    const values = {} as NutritionGoals
-    ;(Object.keys(labels) as GoalField[]).forEach((field) => {
-      const value = Number(form[field])
-      const limits = nutritionGoalLimits[field]
-      if (!form[field].trim() || !Number.isFinite(value) || value <= 0) nextErrors[field] = 'Enter a positive number.'
-      else if (value < limits.min || value > limits.max) nextErrors[field] = `Use a value between ${limits.min} and ${limits.max.toLocaleString()}.`
-      else values[field] = value
-    })
+    const { errors: nextErrors, values } = validateGoalForm(form)
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return
     const didSave = await saveNutritionGoals(values)
     if (didSave) { setForm(goalsToForm(values)); setSaved(true); setStorageWarning('') }
     else { setSaved(false); setStorageWarning('Your goals could not be saved. Your changes are still in the form; please try again.') }
   }
-  return <>{storageWarning && <p className="storage-warning" role="alert">{storageWarning}</p>}<form className="settings-form" onSubmit={handleSubmit} noValidate>{(Object.keys(labels) as GoalField[]).map((field) => <div className="settings-field" key={field}><label htmlFor={`goal-${field}`}>{labels[field]} <span>({units[field]})</span></label><div className="settings-input-wrap"><input id={`goal-${field}`} type="number" min="0.01" step="any" value={form[field]} onChange={(event) => updateField(field, event.target.value)} aria-invalid={Boolean(errors[field])} aria-describedby={errors[field] ? `error-${field}` : undefined} /><span>{units[field]}</span></div>{errors[field] && <p className="settings-error" id={`error-${field}`}>{errors[field]}</p>}</div>)}<div className="settings-actions"><button className="settings-save-button" type="submit">Save Goals</button>{saved && <p className="settings-success" role="status">Nutrition goals saved successfully.</p>}</div></form></>
+  return <>{storageWarning && <p className="storage-warning" role="alert">{storageWarning}</p>}<form className="settings-form" onSubmit={handleSubmit} noValidate>{goalFields.map((field) => <div className="settings-field" key={field}><label htmlFor={`goal-${field}`}>{labels[field]} <span>({units[field]})</span></label><div className="settings-input-wrap"><input id={`goal-${field}`} type="number" min="0.01" step="any" value={form[field]} onChange={(event) => updateField(field, event.target.value)} aria-invalid={Boolean(errors[field])} aria-describedby={errors[field] ? `error-${field}` : undefined} /><span>{units[field]}</span></div>{errors[field] && <p className="settings-error" id={`error-${field}`}>{errors[field]}</p>}</div>)}<div className="settings-actions"><button className="settings-save-button" type="submit">Save Goals</button>{saved && <p className="settings-success" role="status">Nutrition goals saved successfully.</p>}</div></form></>
 }
 
 export default Settings
