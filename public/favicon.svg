@@ -1,6 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="favicon-title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-labelledby="favicon-title">
   <title id="favicon-title">Calorie’d</title>
-  <rect width="64" height="64" rx="14" fill="#f4faf7"/>
-  <path d="M49 17c-5-4-12-6-19-5-13 2-22 13-20 26 2 12 13 20 25 18 7-1 12-4 16-9" fill="none" stroke="#0b2438" stroke-linecap="round" stroke-width="9"/>
-  <path d="M46 10c4 0 6 2 5 5l-5 7" fill="none" stroke="#9fe3c5" stroke-linecap="round" stroke-width="5"/>
+  <style>
+    .favicon-cookie { fill: none; stroke: #417D67; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+    @media (prefers-color-scheme: dark) { .favicon-cookie { stroke: #B7E2CF; } }
+  </style>
+  <g class="favicon-cookie">
+    <path d="M11 17h.01" />
+    <path d="M11.496 2c.324-.016.558.292.529.615a4 4 0 0 0 4.235 4.368.713.713 0 0 1 .758.757 4 4 0 0 0 4.366 4.237c.323-.03.63.204.614.527a10 10 0 0 1-2.915 6.566A1 1 0 1 1 4.93 4.918 10 10 0 0 1 11.496 2" />
+    <path d="M12 12h.01" />
+    <path d="M16 16h.01" />
+    <path d="M16 3h.01" />
+    <path d="M21 4h.01" />
+    <path d="M21 8h.01" />
+    <path d="M7 14h.01" />
+    <path d="M9 8h.01" />
+  </g>
 </svg>

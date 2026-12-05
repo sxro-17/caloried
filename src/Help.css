@@ -1,4 +1,5 @@
 .help-main { max-width: 980px; }
+.help-legal-card { margin-top: 24px; }.help-legal-card > p { color: var(--dashboard-muted); line-height: 1.6; margin: 0; }.help-legal-links { gap: 16px; margin-top: 18px; }.help-legal-links a { color: #477f68; font-weight: 600; text-decoration: none; transition: color .18s ease; }.help-legal-links a:hover, .help-legal-links a:focus-visible { color: #245c48; text-decoration: underline; text-underline-offset: 3px; }.help-legal-links a:focus-visible { border-radius: 4px; outline: 3px solid rgba(65,125,103,.28); outline-offset: 3px; }
 .help-header { margin-bottom: 34px; }
 .help-header h1 { color: var(--dashboard-navy); font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.055em; line-height: 1.05; margin: 6px 0 10px; }
 .help-header > p:last-child { color: var(--dashboard-muted); line-height: 1.6; margin: 0; max-width: 570px; }

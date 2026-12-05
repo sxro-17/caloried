@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import Logo from '../Logo'
 import FoundingAvailability from '../FoundingAvailability'
+import { legalRoutes } from '../legalRoutes'
 
-function AuthLayout({ title, eyebrow, description, children }: { title: string; eyebrow: string; description: string; children: ReactNode }) {
+function AuthLayout({ title, eyebrow, description, legalLinks = false, children }: { title: string; eyebrow: string; description: string; legalLinks?: boolean; children: ReactNode }) {
   return (
     <main className="auth-page">
       <Logo className="auth-logo" size="auth" href="/" aria-label="Back to Calorie’d home" />
@@ -13,7 +14,8 @@ function AuthLayout({ title, eyebrow, description, children }: { title: string; 
         {title === 'Create an account' && <FoundingAvailability />}
         {children}
       </section>
-      <p className="auth-note">Your food entries remain stored in this browser until cloud synchronization is added.</p>
+      {legalLinks && <nav className="auth-legal-links" aria-label="Legal links"><a href={legalRoutes.privacy}>Privacy Policy</a><span aria-hidden="true">·</span><a href={legalRoutes.terms}>Terms of Service</a></nav>}
+      <p className="auth-note">Guest data stays in this browser. Account data is stored with your Calorie’d account and can be accessed when you sign in.</p>
     </main>
   )
 }

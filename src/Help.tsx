@@ -5,7 +5,7 @@ import './Help.css'
 const faqs = [
   {
     question: 'How do I add a food entry?',
-    answer: 'Open Food Log, choose the meal you want to update, and select Add Food. Enter the food details, then save the entry. The food will be included in that date’s meal and daily totals.',
+    answer: 'Open Food Log, choose the meal you want to update, and select Add Food. Enter the food details, including calories and optional macros for the selected serving amount, then save the entry. The food will be included in that date’s meal and daily totals.',
   },
   {
     question: 'How do I edit or delete a food entry?',
@@ -26,6 +26,10 @@ const faqs = [
   {
     question: 'Why does my data not synchronize across devices?',
     answer: 'Guest-mode information is stored only in the browser you are using. Signed-in account data can synchronize through your account, while guest data remains isolated until you choose to import it.',
+  },
+  {
+    question: 'Does Calorie’d look up nutrition automatically?',
+    answer: 'No. Calorie’d is a manual nutrition tracking tool. Enter the calories and optional macros for the serving amount you selected; Calorie’d calculates totals and progress from those values.',
   },
 ]
 
@@ -70,6 +74,7 @@ function Help() {
           <div className="good-to-know-mark" aria-hidden="true">i</div>
           <div><p className="dashboard-kicker">A helpful reminder</p><h2 id="good-to-know-heading">Good to Know</h2><p>Nutrition information is entered manually, so check serving sizes and nutrition values for accuracy before saving an entry.</p></div>
         </section>
+        <section className="help-card help-legal-card" aria-labelledby="help-legal-heading"><div className="help-section-heading"><p className="dashboard-kicker">Legal &amp; Privacy</p><h2 id="help-legal-heading">Information and service terms</h2></div><p>Review the information Calorie’d handles, your privacy rights, and the terms for using the service.</p><nav className="legal-nav-rows" aria-label="Legal information"><a className="legal-nav-row" href="/privacy"><span className="legal-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h9l3 3V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" /><path d="M14 3.5V7h4M8 11h8M8 15h6" /></svg></span><span className="legal-nav-copy"><strong>Privacy Policy</strong><span>How Calorie’d handles your information and privacy rights.</span></span><svg className="legal-nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a><a className="legal-nav-row" href="/terms"><span className="legal-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h9l3 3V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" /><path d="M14 3.5V7h4M8 11h8M8 15h8" /></svg></span><span className="legal-nav-copy"><strong>Terms of Service</strong><span>The terms that apply when you use Calorie’d.</span></span><svg className="legal-nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a><a className="legal-nav-row" href="/founding-terms"><span className="legal-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z" /></svg></span><span className="legal-nav-copy"><strong>Founding 100 Terms</strong><span>Membership eligibility, allocation, and lifetime benefits.</span></span><svg className="legal-nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a></nav></section>
       </main>
     </div>
   )

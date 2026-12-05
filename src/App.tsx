@@ -6,6 +6,8 @@ import { AuthProvider } from './auth/AuthProvider'
 import { UserDataProvider } from './UserDataProvider'
 import { FoodEntriesProvider } from './FoodEntriesProvider'
 import { GuestDataImportProvider } from './GuestDataImportProvider'
+import { FoundingTermsPage, PrivacyPage, TermsPage } from './LegalPages'
+import { legalRoutes } from './legalRoutes'
 
 const Dashboard = lazy(() => import('./Dashboard'))
 const FoodLog = lazy(() => import('./FoodLog'))
@@ -63,7 +65,7 @@ function LandingPage() {
   return (
     <div className="site-shell">
       <header className="site-header">
-        <Logo className="header-logo" href="#home" aria-label="Calorie’d home" />
+        <Logo className="header-logo" href="/" aria-label="Calorie’d home" />
         <nav className={`main-nav ${mobileMenuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
           <button className="mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileMenuOpen} aria-controls="landing-navigation" onClick={() => setMobileMenuOpen((open) => !open)}><span /><span /><span /></button>
           <div className="landing-navigation-links" id="landing-navigation">
@@ -82,7 +84,7 @@ function LandingPage() {
           <div className="hero-copy">
             <p className="eyebrow reveal">A simpler way to eat well</p>
             <h1 className="reveal">make every bite <em>calculated.</em></h1>
-            <p className="hero-description">Calorie’d makes keeping track of your food feel clear, calm, and completely yours.</p>
+            <p className="hero-description">Calorie’d makes manual food tracking feel clear, calm, and completely yours. Enter the nutrition for your serving, and we’ll calculate your totals.</p>
             <a className="button button-dark" href="/dashboard">Get Started</a>
           </div>
 
@@ -143,9 +145,9 @@ function LandingPage() {
 
       <footer className="site-footer-shell">
         <div className="site-footer">
-        <Logo className="header-logo" size="footer" href="#home" aria-label="Calorie’d home" />
-        <p>make every bite calculated.</p>
-        <span>© 2026 Calorie’d</span>
+        <div className="site-footer-brand"><Logo className="header-logo" size="footer" href="/" aria-label="Calorie’d home" /><p>Make every bite calculated.</p></div>
+        <nav className="site-footer-legal" aria-label="Legal links"><a href={legalRoutes.privacy}>Privacy</a><span aria-hidden="true">•</span><a href={legalRoutes.terms}>Terms</a><span aria-hidden="true">•</span><a href={legalRoutes.founding}>Founding 100</a></nav>
+        <div className="site-footer-bottom"><span>© 2026 Calorie’d</span></div>
         </div>
       </footer>
     </div>
@@ -153,7 +155,12 @@ function LandingPage() {
 }
 
 function AppRoutes() {
-  const pathname = window.location.pathname
+  const [pathname, setPathname] = useState(window.location.pathname)
+  useEffect(() => {
+    function handlePopState() { setPathname(window.location.pathname) }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
   let route = <LandingPage />
   if (pathname === '/login') route = <Login />
   else if (pathname === '/signup') route = <Signup />
@@ -165,6 +172,9 @@ function AppRoutes() {
   else if (pathname === '/profile') route = <Profile />
   else if (pathname === '/settings') route = <Settings />
   else if (pathname === '/help') route = <Help />
+  else if (pathname === legalRoutes.privacy) route = <PrivacyPage />
+  else if (pathname === legalRoutes.terms) route = <TermsPage />
+  else if (pathname === legalRoutes.founding) route = <FoundingTermsPage />
   return <Suspense fallback={<main className="route-loading" aria-live="polite">Loading…</main>}>{route}</Suspense>
 }
 

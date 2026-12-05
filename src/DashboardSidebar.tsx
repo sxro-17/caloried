@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import './Dashboard.css'
 import Logo from './Logo'
 import { getInitials } from './profileData'
@@ -19,19 +19,52 @@ function Icon({ name }: { name: IconName }) {
   return <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">{paths[name]}</svg>
 }
 
+function AccountIcon({ name }: { name: 'user' | 'logout' | 'globe' | 'login' | 'user-plus' }) {
+  return name === 'user'
+    ? <svg className="account-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3" /><path d="M5.5 19c.7-3.2 3-5 6.5-5s5.8 1.8 6.5 5" /></svg>
+    : name === 'logout' || name === 'login'
+      ? <svg className="account-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19H10M14 8l4 4-4 4M9 12h9" /></svg>
+      : name === 'globe'
+        ? <svg className="account-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
+        : <svg className="account-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3.5 19c.6-3.2 2.6-5 5.5-5s4.9 1.8 5.5 5M19 8v6M16 11h6" /></svg>
+}
+
 function DashboardSidebar({ active }: { active: 'dashboard' | 'food' | 'history' | 'settings' | 'help' | 'profile' }) {
   const { profile, loading: userDataLoading } = useUserData()
   const { user, signOut } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [logoutError, setLogoutError] = useState('')
   const [loggingOut, setLoggingOut] = useState(false)
-  const profileName = profile?.fullName.trim() || (userDataLoading ? 'Loading…' : 'User')
+  const accountMenuRef = useRef<HTMLDivElement>(null)
+  const menuItemRefs = useRef<Array<HTMLAnchorElement | HTMLButtonElement | null>>([])
+  const profileName = user ? profile?.fullName.trim() || (userDataLoading ? 'Loading…' : 'User') : profile?.fullName.trim() || 'Guest'
   useEffect(() => {
     if (!menuOpen) return
     function closeOnEscape(event: KeyboardEvent) { if (event.key === 'Escape') setMenuOpen(false) }
+    function closeOnOutsideClick(event: MouseEvent) { if (accountMenuRef.current && !accountMenuRef.current.contains(event.target as Node)) setMenuOpen(false) }
     document.addEventListener('keydown', closeOnEscape)
-    return () => document.removeEventListener('keydown', closeOnEscape)
+    document.addEventListener('mousedown', closeOnOutsideClick)
+    return () => { document.removeEventListener('keydown', closeOnEscape); document.removeEventListener('mousedown', closeOnOutsideClick) }
   }, [menuOpen])
+  useEffect(() => { menuItemRefs.current = [] }, [user])
+  function focusMenuItem(index: number) {
+    const items = menuItemRefs.current.filter(Boolean) as Array<HTMLAnchorElement | HTMLButtonElement>
+    if (items.length === 0) return
+    items[(index + items.length) % items.length]?.focus()
+  }
+  function handleAccountKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setMenuOpen((open) => !open); return }
+    if (event.key === 'ArrowDown') { event.preventDefault(); setMenuOpen(true); window.setTimeout(() => focusMenuItem(0), 0) }
+  }
+  function handleMenuKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const items = menuItemRefs.current.filter(Boolean) as Array<HTMLAnchorElement | HTMLButtonElement>
+    const currentIndex = items.indexOf(document.activeElement as HTMLAnchorElement | HTMLButtonElement)
+    if (event.key === 'ArrowDown') { event.preventDefault(); focusMenuItem(currentIndex + 1) }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); focusMenuItem(currentIndex - 1) }
+    else if (event.key === 'Home') { event.preventDefault(); focusMenuItem(0) }
+    else if (event.key === 'End') { event.preventDefault(); focusMenuItem(items.length - 1) }
+    else if (event.key === 'Escape') { event.preventDefault(); setMenuOpen(false); accountMenuRef.current?.querySelector<HTMLButtonElement>('.account-card-button')?.focus() }
+  }
   async function handleLogout() {
     if (loggingOut) return
     setLoggingOut(true)
@@ -45,7 +78,7 @@ function DashboardSidebar({ active }: { active: 'dashboard' | 'food' | 'history'
   }
   return (
     <aside className={`dashboard-sidebar ${menuOpen ? 'menu-open' : ''}`}>
-      <Logo className="dashboard-logo" size="dashboard" href="/" aria-label="Back to Calorie’d home" />
+      <Logo className="dashboard-logo" size="dashboard" href="/dashboard" aria-label="Back to Calorie’d home" />
       <button className="dashboard-mobile-menu-button" type="button" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} aria-controls="dashboard-navigation" onClick={() => setMenuOpen((open) => !open)}><span /><span /><span /></button>
       <nav className="dashboard-nav" id="dashboard-navigation" aria-label="Dashboard navigation">
         <a className={`dashboard-nav-item ${active === 'dashboard' ? 'active' : ''}`} href="/dashboard"><Icon name="dashboard" />Dashboard</a>
@@ -54,12 +87,18 @@ function DashboardSidebar({ active }: { active: 'dashboard' | 'food' | 'history'
         <a className={`dashboard-nav-item ${active === 'settings' ? 'active' : ''}`} href="/settings"><Icon name="settings" />Settings</a>
         <a className={`dashboard-nav-item ${active === 'help' ? 'active' : ''}`} href="/help"><Icon name="help" />Help</a>
       </nav>
-      <a className={`profile-card ${active === 'profile' ? 'active' : ''}`} href="/profile" aria-label="Open profile">
-        <div className="profile-avatar">{getInitials(profileName)}</div>
-        <div><strong>{profileName}</strong><span>Personal account</span></div>
-        <span className="profile-more" aria-hidden="true">•••</span>
-      </a>
-      {user && <>{logoutError && <p className="sidebar-logout-error" role="alert">{logoutError}</p>}<button className="sidebar-logout" type="button" onClick={handleLogout} disabled={loggingOut}>{loggingOut ? 'Logging out…' : 'Log out'}</button></>}
+      <div className={`account-menu ${menuOpen ? 'is-open' : ''}`} ref={accountMenuRef}>
+        <button className={`account-card-button ${active === 'profile' ? 'active' : ''}`} type="button" aria-label="Open account menu" aria-expanded={menuOpen} aria-haspopup="menu" onClick={() => setMenuOpen((open) => !open)} onKeyDown={handleAccountKeyDown}>
+          <span className="profile-avatar">{getInitials(profileName)}</span>
+          <span className="account-card-copy"><strong>{profileName}</strong><span>{user ? 'Personal account' : 'Guest mode'}</span></span>
+          <svg className="account-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9 5 5 5-5" /></svg>
+        </button>
+        {(user ? menuOpen : true) && <div className={`account-dropdown ${user ? '' : `guest-account-dropdown ${menuOpen ? 'is-visible' : ''}`}`} role="menu" aria-label="Account actions" aria-hidden={user ? undefined : !menuOpen} onKeyDown={handleMenuKeyDown}>
+          <a className={`account-dropdown-item ${active === 'profile' ? 'active' : ''}`} role="menuitem" href="/profile" ref={(element) => { menuItemRefs.current[0] = element }} onClick={() => setMenuOpen(false)}><AccountIcon name="user" />My Profile</a>
+          {user ? <button className="account-dropdown-item account-dropdown-logout" role="menuitem" type="button" ref={(element) => { menuItemRefs.current[1] = element }} onClick={() => { setMenuOpen(false); void handleLogout() }} disabled={loggingOut}><AccountIcon name="logout" />{loggingOut ? 'Logging out…' : 'Log out'}</button> : <><a className="account-dropdown-item" role="menuitem" href="/" ref={(element) => { menuItemRefs.current[1] = element }} onClick={() => setMenuOpen(false)}><AccountIcon name="globe" />Back to website</a><div className="account-dropdown-divider" role="separator" /><a className="account-dropdown-item" role="menuitem" href="/login" ref={(element) => { menuItemRefs.current[2] = element }} onClick={() => setMenuOpen(false)}><AccountIcon name="login" />Log in</a><a className="account-dropdown-item account-dropdown-create" role="menuitem" href="/signup" ref={(element) => { menuItemRefs.current[3] = element }} onClick={() => setMenuOpen(false)}><AccountIcon name="user-plus" />Create an account</a></>}
+        </div>}
+      </div>
+      {user && logoutError && <p className="sidebar-logout-error" role="alert">{logoutError}</p>}
     </aside>
   )
 }

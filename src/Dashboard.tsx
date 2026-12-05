@@ -11,6 +11,17 @@ import NutritionGoalsModal from './NutritionGoalsModal'
 function formatNumber(value: number) { return Number.isInteger(value) ? String(value) : value.toFixed(1) }
 function formatMacro(value: number | null, completeness: 'empty' | 'complete' | 'partial') { return completeness === 'partial' ? '—' : `${formatNumber(value ?? 0)}g` }
 function macroProgress(value: number | null, completeness: 'empty' | 'complete' | 'partial', goal: number) { return completeness === 'complete' && value !== null ? Math.min((value / goal) * 100, 100) : 0 }
+function MealIcon({ mealCategory }: { mealCategory: MealCategory }) {
+  const icon = mealCategory === 'Breakfast'
+    ? <><circle cx="11.5" cy="12.5" r="3.5" /><path d="M3 8c0-3.5 2.5-6 6.5-6 5 0 4.83 3 7.5 5s5 2 5 6c0 4.5-2.5 6.5-7 6.5-2.5 0-2.5 2.5-6 2.5s-7-2-7-5.5c0-3 1.5-3 1.5-5C3.5 10 3 9 3 8" /></>
+    : mealCategory === 'Lunch'
+      ? <><path d="m2.37 11.223 8.372-6.777a2 2 0 0 1 2.516 0l8.371 6.777" /><path d="M21 15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-5.25" /><path d="M3 15a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h9" /><path d="m6.67 15 6.13 4.6a2 2 0 0 0 2.8-.4l3.15-4.2" /><rect width="20" height="4" x="2" y="11" rx="1" /></>
+      : mealCategory === 'Dinner'
+        ? <><path d="M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62" /><path d="M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62" /><path d="M19.5 12 22 6" /><path d="M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z" /><path d="M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62" /><path d="M7 21h10" /></>
+        : <><path d="M11 17h.01" /><path d="M11.496 2c.324-.016.558.292.529.615a4 4 0 0 0 4.235 4.368.713.713 0 0 1 .758.757 4 4 0 0 0 4.366 4.237c.323-.03.63.204.614.527a10 10 0 0 1-2.915 6.566A1 1 0 1 1 4.93 4.918 10 10 0 0 1 11.496 2" /><path d="M12 12h.01" /><path d="M16 16h.01" /><path d="M16 3h.01" /><path d="M21 4h.01" /><path d="M21 8h.01" /><path d="M7 14h.01" /><path d="M9 8h.01" /></>
+  return <svg className="meal-icon-svg" viewBox="0 0 24 24" aria-hidden="true">{icon}</svg>
+}
+
 function Dashboard() {
   const [now, setNow] = useState(() => new Date())
   const [isGoalsModalOpen, setIsGoalsModalOpen] = useState(false)
@@ -59,7 +70,7 @@ function Dashboard() {
           <article className="macro-card"><div className="macro-top"><span className="macro-dot fats" /><span>Fats</span><strong>{formatMacro(dailyTotals.fat, dailyTotals.macroCompleteness.fat)}</strong></div><div className="progress-track"><span className="fats-fill" style={{ width: `${macroProgressValues.fat}%` }} /></div><small>{dailyTotals.macroCompleteness.fat === 'partial' ? 'Incomplete data' : `of ${goals.fat}g goal`}</small></article>
         </div></section>
 
-        <section className="meals-section"><div className="section-title-row"><div><p className="dashboard-kicker">Keep track of your day</p><h2>Today’s Meals</h2></div><a className="add-food-button" href="/food-log">+ Add Food</a></div><div className="meal-list">{mealCategories.map((mealCategory) => <a className={`meal-row ${mealCategory.toLowerCase()}`} href={`/food-log?meal=${encodeURIComponent(mealCategory)}`} key={mealCategory}><div className="meal-icon" /><div className="meal-copy"><strong>{mealCategory}</strong><span>{mealDetail(mealCategory)}</span></div><span className="meal-calories">{formatNumber(calculateMealCalories(todayEntries, mealCategory))} kcal</span><span className="meal-arrow" aria-hidden="true">→</span></a>)}</div></section>
+        <section className="meals-section"><div className="section-title-row"><div><p className="dashboard-kicker">Keep track of your day</p><h2>Today’s Meals</h2></div><a className="add-food-button" href="/food-log">+ Add Food</a></div><div className="meal-list">{mealCategories.map((mealCategory) => <a className={`meal-row ${mealCategory.toLowerCase()}`} href={`/food-log?meal=${encodeURIComponent(mealCategory)}`} key={mealCategory}><div className="meal-icon"><MealIcon mealCategory={mealCategory} /></div><div className="meal-copy"><strong>{mealCategory}</strong><span>{mealDetail(mealCategory)}</span></div><span className="meal-calories">{formatNumber(calculateMealCalories(todayEntries, mealCategory))} kcal</span><span className="meal-arrow" aria-hidden="true">→</span></a>)}</div></section>
         <NutritionGoalsModal open={isGoalsModalOpen} onClose={() => setIsGoalsModalOpen(false)} />
         </>}
       </main>

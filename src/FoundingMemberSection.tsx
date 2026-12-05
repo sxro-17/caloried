@@ -29,7 +29,7 @@ function FoundingMemberSection() {
         <p className="founding-member-label"><span className="founding-member-crown" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 18 1.2-9 4.1 3 2.7-6 2.7 6 4.1-3L20 18H4Z" /><path d="M5 21h14" /></svg></span>Calorie’d · Founding 100</p>
         <h2 id="founding-member-title">Founding Member</h2>
         <p className="founding-member-tagline">Here from the beginning.</p>
-        <p className="founding-member-entitlement">Lifetime access to current and future premium features, subject to Calorie’d fair-use terms.</p>
+        <p className="founding-member-entitlement">Lifetime access to current and future premium features without subscription fees. <a href="/founding-terms">Read the Founding 100 terms.</a></p>
       </div>
       <div className="founding-member-status"><span className="founding-member-infinity" aria-hidden="true">∞</span><span><strong>Lifetime Premium</strong><small>Founding 100 entitlement</small></span></div>
     </section>
