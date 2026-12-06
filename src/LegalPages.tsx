@@ -1,22 +1,31 @@
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import Logo from './Logo'
-import { legalRoutes } from './legalRoutes'
+import { getLegalHref, getLegalReturnPath, legalRoutes, navigateWithoutReload } from './legalRoutes'
+import { useAuth } from './auth/useAuth'
 import './LegalPages.css'
 
 function LegalLayout({ title, currentPath, children }: { title: string; currentPath: string; children: ReactNode }) {
+  const { user } = useAuth()
+  const returnPath = getLegalReturnPath(window.location.search, Boolean(user))
+  const returnLabel = returnPath === '/' ? 'Back to Home' : returnPath === '/dashboard' ? 'Back to Dashboard' : `Back to ${returnPath.slice(1).replace('-', ' ').replace(/^./, (letter) => letter.toUpperCase())}`
+  function navigate(event: MouseEvent<HTMLAnchorElement>, href: string) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    navigateWithoutReload(href)
+  }
   return (
     <main className="legal-page">
       <header className="legal-header">
         <div className="legal-header-top">
-          <Logo className="legal-logo" size="site" href="/" aria-label="Calorie’d home" />
-          <a className="legal-home-link" href="/">← Back to Home</a>
+          <Logo className="legal-logo" size="site" href={returnPath} aria-label="Calorie’d home" />
+          <a className="legal-home-link" href={returnPath} onClick={(event) => navigate(event, returnPath)}>← {returnLabel}</a>
         </div>
         <div className="legal-navigation-row">
           <p className="legal-section-title">Legal &amp; Privacy</p>
           <nav className="legal-tabs" aria-label="Legal navigation">
-            <a className={currentPath === legalRoutes.privacy ? 'active' : ''} aria-current={currentPath === legalRoutes.privacy ? 'page' : undefined} href={legalRoutes.privacy}>Privacy</a>
-            <a className={currentPath === legalRoutes.terms ? 'active' : ''} aria-current={currentPath === legalRoutes.terms ? 'page' : undefined} href={legalRoutes.terms}>Terms</a>
-            <a className={currentPath === legalRoutes.founding ? 'active' : ''} aria-current={currentPath === legalRoutes.founding ? 'page' : undefined} href={legalRoutes.founding}>Founding 100</a>
+            <a className={currentPath === legalRoutes.privacy ? 'active' : ''} aria-current={currentPath === legalRoutes.privacy ? 'page' : undefined} href={getLegalHref(legalRoutes.privacy, returnPath)} onClick={(event) => navigate(event, getLegalHref(legalRoutes.privacy, returnPath))}>Privacy</a>
+            <a className={currentPath === legalRoutes.terms ? 'active' : ''} aria-current={currentPath === legalRoutes.terms ? 'page' : undefined} href={getLegalHref(legalRoutes.terms, returnPath)} onClick={(event) => navigate(event, getLegalHref(legalRoutes.terms, returnPath))}>Terms</a>
+            <a className={currentPath === legalRoutes.founding ? 'active' : ''} aria-current={currentPath === legalRoutes.founding ? 'page' : undefined} href={getLegalHref(legalRoutes.founding, returnPath)} onClick={(event) => navigate(event, getLegalHref(legalRoutes.founding, returnPath))}>Founding 100</a>
           </nav>
         </div>
       </header>

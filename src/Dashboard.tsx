@@ -7,6 +7,7 @@ import { useFoodEntries } from './FoodEntriesContext'
 import { getInitials } from './profileData'
 import { useUserData } from './UserDataContext'
 import NutritionGoalsModal from './NutritionGoalsModal'
+import { FoundingDashboardPromotion } from './FoundingMemberSection'
 
 function formatNumber(value: number) { return Number.isInteger(value) ? String(value) : value.toFixed(1) }
 function formatMacro(value: number | null, completeness: 'empty' | 'complete' | 'partial') { return completeness === 'partial' ? '—' : `${formatNumber(value ?? 0)}g` }
@@ -55,7 +56,7 @@ function Dashboard() {
     <div className="dashboard-shell">
       <DashboardSidebar active="dashboard" />
       <main className="dashboard-main">
-        <header className="dashboard-header"><div><p className="dashboard-kicker">Your daily overview</p><h1>{dashboardGreeting}, {displayName}<span>!</span></h1><p className="dashboard-date">{dashboardCurrentDate}</p></div><div className="header-avatar">{getInitials(displayName)}</div></header>
+        <header className="dashboard-header"><div><p className="dashboard-kicker">Your daily overview</p><h1>{dashboardGreeting}, {displayName}<span>!</span></h1><p className="dashboard-date">{dashboardCurrentDate}</p></div><div className="dashboard-header-side"><FoundingDashboardPromotion /><div className="header-avatar">{getInitials(displayName)}</div></div></header>
 
         <FoodEntriesStatus loading={foodLoading} error={foodError} onRetry={refreshEntries} />
         {!foodLoading && !foodError && <>
