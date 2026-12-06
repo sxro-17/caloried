@@ -114,16 +114,24 @@ describeDisposable('founding membership concurrency', () => {
 
     await runSetupOperation('open disposable enrollment', () => admin.rpc('open_founding_enrollment'))
 
-    await Promise.all(Array.from({ length: 101 }, async (_, index) => {
-      const userResponse = await runSetupOperation(`create eligible test user ${index + 1}`, () => admin.auth.admin.createUser({
-        email: `founding-concurrency-${Date.now()}-${index}@example.test`,
-        password: 'FoundingTestPassword123!',
-        email_confirm: true,
+    // GoTrue performs an email-availability check for every createUser call.
+    // Keep setup bounded so the disposable Auth/Postgres stack is not flooded;
+    // the membership allocation race remains concurrent below.
+    const creationBatchSize = 8
+    for (let batchStart = 0; batchStart < 101; batchStart += creationBatchSize) {
+      const batchSize = Math.min(creationBatchSize, 101 - batchStart)
+      await Promise.all(Array.from({ length: batchSize }, async (_, offset) => {
+        const index = batchStart + offset
+        const userResponse = await runSetupOperation(`create eligible test user ${index + 1}`, () => admin.auth.admin.createUser({
+          email: `founding-concurrency-${Date.now()}-${index}@example.test`,
+          password: 'FoundingTestPassword123!',
+          email_confirm: true,
+        }))
+        const user = (userResponse.data as { user?: { id: string } } | null)?.user
+        if (!user) throw new Error(`Test user ${index + 1} was not created.`)
+        userIds.push(user.id)
       }))
-      const user = (userResponse.data as { user?: { id: string } } | null)?.user
-      if (!user) throw new Error(`Test user ${index + 1} was not created.`)
-      userIds.push(user.id)
-    }))
+    }
   }, 30000)
 
   afterAll(async () => {
