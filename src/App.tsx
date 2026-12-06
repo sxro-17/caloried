@@ -1,13 +1,24 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import './App.css'
-import logoSrc from './assets/caloried-logo.svg'
+import Logo from './Logo'
 import cookieSrc from './assets/cookie-bite.svg'
-import Dashboard from './Dashboard'
-import FoodLog from './FoodLog'
-import History from './History'
-import Profile from './Profile'
-import Settings from './Settings'
-import Help from './Help'
+import { AuthProvider } from './auth/AuthProvider'
+import { UserDataProvider } from './UserDataProvider'
+import { FoodEntriesProvider } from './FoodEntriesProvider'
+import { GuestDataImportProvider } from './GuestDataImportProvider'
+import { FoundingTermsPage, PrivacyPage, TermsPage } from './LegalPages'
+import { legalRoutes } from './legalRoutes'
+
+const Dashboard = lazy(() => import('./Dashboard'))
+const FoodLog = lazy(() => import('./FoodLog'))
+const History = lazy(() => import('./History'))
+const Profile = lazy(() => import('./Profile'))
+const Settings = lazy(() => import('./Settings'))
+const Help = lazy(() => import('./Help'))
+const Login = lazy(() => import('./Login'))
+const Signup = lazy(() => import('./Signup'))
+const ForgotPassword = lazy(() => import('./ForgotPassword'))
+const UpdatePassword = lazy(() => import('./UpdatePassword'))
 
 const features = [
   { title: 'Track Calories', description: 'Keep track of your daily calorie intake and stay on top of your goals.' },
@@ -19,6 +30,31 @@ const features = [
 function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   useEffect(() => {
+    const shell = document.querySelector<HTMLElement>('.site-shell')
+    if (!shell) return
+
+    shell.classList.add('motion-ready')
+    shell.querySelectorAll<HTMLElement>('.eyebrow, h1, h2, .hero-description, .about-copy > p:not(.eyebrow), .button').forEach((element) => element.classList.add('reveal'))
+    const animatedElements = shell.querySelectorAll<HTMLElement>('.reveal')
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      animatedElements.forEach((element) => element.classList.add('is-visible'))
+      return
+    }
+
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        entry.target.classList.add('is-visible')
+        currentObserver.unobserve(entry.target)
+      })
+    }, { threshold: 0.12 })
+
+    animatedElements.forEach((element) => observer.observe(element))
+    return () => observer.disconnect()
+  }, [])
+  useEffect(() => {
     if (!mobileMenuOpen) return
     function closeOnEscape(event: KeyboardEvent) { if (event.key === 'Escape') setMobileMenuOpen(false) }
     document.addEventListener('keydown', closeOnEscape)
@@ -29,13 +65,15 @@ function LandingPage() {
   return (
     <div className="site-shell">
       <header className="site-header">
-        <a className="header-logo" href="#home" aria-label="Calorie’d home"><img src={logoSrc} alt="Calorie’d" /></a>
+        <Logo className="header-logo" href="/" aria-label="Calorie’d home" />
         <nav className={`main-nav ${mobileMenuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
           <button className="mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileMenuOpen} aria-controls="landing-navigation" onClick={() => setMobileMenuOpen((open) => !open)}><span /><span /><span /></button>
           <div className="landing-navigation-links" id="landing-navigation">
           <a onClick={closeMobileMenu} className="active" href="#home">Home</a>
           <a onClick={closeMobileMenu} href="#features">Features</a>
           <a onClick={closeMobileMenu} href="#about">About</a>
+          <a onClick={closeMobileMenu} className="auth-nav-link" href="/login">Log in</a>
+          <a onClick={closeMobileMenu} className="auth-nav-link" href="/signup">Sign up</a>
           <a onClick={closeMobileMenu} className="nav-cta" href="/dashboard">Get Started</a>
           </div>
         </nav>
@@ -44,10 +82,10 @@ function LandingPage() {
       <main>
         <section className="hero-section" id="home">
           <div className="hero-copy">
-            <p className="eyebrow">A simpler way to eat well</p>
-            <h1>make every bite <em>calculated.</em></h1>
-            <p className="hero-description">Calorie’d makes keeping track of your food feel clear, calm, and completely yours.</p>
-            <a className="button button-dark" href="/dashboard">Get Started <span aria-hidden="true">↗</span></a>
+            <p className="eyebrow reveal">A simpler way to eat well</p>
+            <h1 className="reveal">make every bite <em>calculated.</em></h1>
+            <p className="hero-description">Calorie’d makes manual food tracking feel clear, calm, and completely yours. Enter the nutrition for your serving, and we’ll calculate your totals.</p>
+            <a className="button button-dark" href="/dashboard">Get Started</a>
           </div>
 
           <div className="hero-art" aria-hidden="true">
@@ -69,15 +107,14 @@ function LandingPage() {
           <img className="cookie cookie-features-left" src={cookieSrc} alt="" aria-hidden="true" />
           <img className="cookie cookie-features-right" src={cookieSrc} alt="" aria-hidden="true" />
           <div className="section-heading">
-            <p className="eyebrow">Everything in one place</p>
-            <h2>Small choices.<br /><em>Big difference.</em></h2>
+            <p className="eyebrow reveal">Everything in one place</p>
+            <h2 className="reveal">Small choices.<br /><em>Big difference.</em></h2>
           </div>
           <div className="feature-grid">
             {features.map((feature) => (
-              <article className="feature-card" key={feature.title}>
+              <article className="feature-card reveal" key={feature.title}>
                 <h3>{feature.title}</h3>
                 <p>{feature.description}</p>
-                <span className="feature-arrow" aria-hidden="true">↗</span>
               </article>
             ))}
           </div>
@@ -91,7 +128,7 @@ function LandingPage() {
           </div>
           <div className="about-copy">
             <p className="eyebrow">About Calorie’d</p>
-            <h2>A little more mindful.<br /><em>A lot more you.</em></h2>
+            <h2 className="reveal">A little more mindful.<br /><em>A lot more you.</em></h2>
             <p>Calorie’d is a simple calorie-tracking tool designed to help you understand your food, reach your goals, and build healthier habits one meal at a time.</p>
             <a className="text-link" href="#get-started">Learn more about us <span aria-hidden="true">↗</span></a>
           </div>
@@ -100,29 +137,49 @@ function LandingPage() {
         <section className="cta-section" id="get-started">
           <img className="cookie cookie-cta-left" src={cookieSrc} alt="" aria-hidden="true" />
           <img className="cookie cookie-cta-right" src={cookieSrc} alt="" aria-hidden="true" />
-          <p className="eyebrow">Ready when you are</p>
-          <h2>Start making<br /><em>every bite count.</em></h2>
-          <a className="button button-light" href="/dashboard">Get Started <span aria-hidden="true">↗</span></a>
+          <p className="eyebrow reveal">Ready when you are</p>
+          <h2 className="reveal">Start making<br /><em>every bite count.</em></h2>
+          <a className="button button-light" href="/dashboard">Get Started</a>
         </section>
       </main>
 
-      <footer className="site-footer">
-        <a className="header-logo" href="#home"><img src={logoSrc} alt="Calorie’d" /></a>
-        <p>make every bite calculated.</p>
-        <span>© 2026 Calorie’d</span>
+      <footer className="site-footer-shell">
+        <div className="site-footer">
+        <div className="site-footer-brand"><Logo className="header-logo" size="footer" href="/" aria-label="Calorie’d home" /><p>Make every bite calculated.</p></div>
+        <nav className="site-footer-legal" aria-label="Legal links"><a href={legalRoutes.privacy}>Privacy</a><span aria-hidden="true">•</span><a href={legalRoutes.terms}>Terms</a><span aria-hidden="true">•</span><a href={legalRoutes.founding}>Founding 100</a></nav>
+        <div className="site-footer-bottom"><span>© 2026 Calorie’d</span></div>
+        </div>
       </footer>
     </div>
   )
 }
 
+function AppRoutes() {
+  const [pathname, setPathname] = useState(window.location.pathname)
+  useEffect(() => {
+    function handlePopState() { setPathname(window.location.pathname) }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+  let route = <LandingPage />
+  if (pathname === '/login') route = <Login />
+  else if (pathname === '/signup') route = <Signup />
+  else if (pathname === '/forgot-password') route = <ForgotPassword />
+  else if (pathname === '/update-password') route = <UpdatePassword />
+  else if (pathname === '/dashboard') route = <Dashboard />
+  else if (pathname === '/food-log') route = <FoodLog />
+  else if (pathname === '/history') route = <History />
+  else if (pathname === '/profile') route = <Profile />
+  else if (pathname === '/settings') route = <Settings />
+  else if (pathname === '/help') route = <Help />
+  else if (pathname === legalRoutes.privacy) route = <PrivacyPage />
+  else if (pathname === legalRoutes.terms) route = <TermsPage />
+  else if (pathname === legalRoutes.founding) route = <FoundingTermsPage />
+  return <Suspense fallback={<main className="route-loading" aria-live="polite">Loading…</main>}>{route}</Suspense>
+}
+
 function App() {
-  if (window.location.pathname === '/dashboard') return <Dashboard />
-  if (window.location.pathname === '/food-log') return <FoodLog />
-  if (window.location.pathname === '/history') return <History />
-  if (window.location.pathname === '/profile') return <Profile />
-  if (window.location.pathname === '/settings') return <Settings />
-  if (window.location.pathname === '/help') return <Help />
-  return <LandingPage />
+  return <AuthProvider><UserDataProvider><FoodEntriesProvider><GuestDataImportProvider><AppRoutes /></GuestDataImportProvider></FoodEntriesProvider></UserDataProvider></AuthProvider>
 }
 
 export default App

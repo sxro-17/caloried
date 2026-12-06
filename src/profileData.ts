@@ -1,15 +1,25 @@
 import { useEffect, useState } from 'react'
+import { isValidProfileData } from './dataValidation'
 
-export type ProfileData = { fullName: string; age: string; height: string; weight: string }
+export type ProfileData = { displayName: string }
 
 export const profileStorageKey = 'caloried-profile-v1'
 const profileUpdatedEvent = 'caloried-profile-updated'
-export const defaultProfile: ProfileData = { fullName: 'User', age: '', height: '', weight: '' }
+export const defaultProfile: ProfileData = { displayName: 'User' }
 
-function isProfileData(value: unknown): value is ProfileData {
+export function normalizeProfileValue(value: unknown): ProfileData | null {
+  if (!value || typeof value !== 'object') return null
+  const candidate = value as { displayName?: unknown; fullName?: unknown }
+  const displayName = typeof candidate.displayName === 'string' ? candidate.displayName : candidate.fullName
+  if (typeof displayName !== 'string') return null
+  const normalized = { displayName: displayName.trim() }
+  return isValidProfileData(normalized) ? normalized : null
+}
+
+function isLegacyProfileValue(value: unknown) {
   if (!value || typeof value !== 'object') return false
-  const profile = value as Partial<ProfileData>
-  return typeof profile.fullName === 'string' && typeof profile.age === 'string' && typeof profile.height === 'string' && typeof profile.weight === 'string'
+  const candidate = value as Record<string, unknown>
+  return ['fullName', 'age', 'height', 'weight'].some((field) => field in candidate)
 }
 
 export function loadProfile(): ProfileData {
@@ -17,11 +27,18 @@ export function loadProfile(): ProfileData {
     const storedProfile = localStorage.getItem(profileStorageKey)
     if (!storedProfile) return defaultProfile
     const parsedProfile: unknown = JSON.parse(storedProfile)
-    return isProfileData(parsedProfile) ? parsedProfile : defaultProfile
+    const normalized = normalizeProfileValue(parsedProfile)
+    if (!normalized) {
+      if (isLegacyProfileValue(parsedProfile)) localStorage.removeItem(profileStorageKey)
+      return defaultProfile
+    }
+    if (JSON.stringify(parsedProfile) !== JSON.stringify(normalized)) localStorage.setItem(profileStorageKey, JSON.stringify(normalized))
+    return normalized
   } catch { return defaultProfile }
 }
 
 export function saveProfile(profile: ProfileData) {
+  if (!isValidProfileData(profile)) return false
   try {
     localStorage.setItem(profileStorageKey, JSON.stringify(profile))
     window.dispatchEvent(new Event(profileUpdatedEvent))

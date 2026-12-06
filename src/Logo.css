@@ -1,0 +1,10 @@
+.brand-logo { align-items: baseline; color: var(--navy, #111827); display: inline-flex; flex: 0 0 auto; line-height: 1; text-decoration: none; }
+.brand-logo__wordmark { font-family: Arial, Helvetica, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -.085em; white-space: nowrap; }
+.brand-logo__accent { color: #5e9d7d; }
+.brand-logo--site .brand-logo__wordmark { font-size: 30px; }.brand-logo--footer .brand-logo__wordmark { font-size: 23px; }.brand-logo--dashboard .brand-logo__wordmark { font-size: 29px; }.brand-logo--auth .brand-logo__wordmark { font-size: 30px; }
+.brand-logo.header-logo, .brand-logo.auth-logo, .brand-logo.dashboard-logo { height: auto; width: auto; }
+.site-footer .brand-logo.header-logo { min-width: 114px; }
+.dashboard-sidebar .brand-logo.dashboard-logo { min-width: 145px; }
+@media (max-width: 650px) { .dashboard-sidebar .brand-logo.dashboard-logo { min-width: 0; } }
+.brand-logo:focus-visible { border-radius: 4px; outline: 3px solid rgba(94, 157, 125, .35); outline-offset: 5px; }
+.sr-only { border: 0; clip: rect(0 0 0 0); height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; white-space: nowrap; width: 1px; }

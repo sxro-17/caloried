@@ -1,0 +1,95 @@
+name: Supabase database tests
+
+on:
+  push:
+    branches:
+      - version-2-development
+    paths:
+      - ".github/workflows/supabase-database-tests.yml"
+      - "supabase/config.toml"
+      - "supabase/cron/**"
+      - "supabase/migrations/**"
+      - "supabase/seed.sql"
+      - "supabase/tests/**"
+      - "tests/**"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-database-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  database-tests:
+    if: github.ref_name == 'version-2-development'
+    name: Disposable Supabase database tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out the selected branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install application dependencies
+        run: npm ci
+
+      - name: Set up pinned Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.40.7
+
+      - name: Start a disposable local Supabase stack
+        run: supabase start
+
+      - name: Reset the disposable database and apply local fixtures
+        run: supabase db reset
+
+      - name: Export locally generated service-role credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          service_role_key="$(supabase status -o env | awk -F= '$1 == "SERVICE_ROLE_KEY" {print substr($0, index($0, "=") + 1); exit}')"
+          service_role_key="${service_role_key//$'\r'/}"
+          service_role_key="${service_role_key#\"}"
+          service_role_key="${service_role_key%\"}"
+          service_role_key="${service_role_key#\'}"
+          service_role_key="${service_role_key%\'}"
+          test -n "$service_role_key"
+          [[ "$service_role_key" == ey*.*.* ]]
+          [[ "$service_role_key" != *[!A-Za-z0-9._-]* ]]
+          echo "::add-mask::$service_role_key"
+          {
+            echo "FOUNDING_TEST_DISPOSABLE=true"
+            echo "FOUNDING_TEST_SUPABASE_URL=http://127.0.0.1:54321"
+            echo "FOUNDING_TEST_SUPABASE_SERVICE_ROLE_KEY=$service_role_key"
+          } >> "$GITHUB_ENV"
+
+      - name: Verify the test target is local-only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$FOUNDING_TEST_DISPOSABLE" = "true"
+          test "$FOUNDING_TEST_SUPABASE_URL" = "http://127.0.0.1:54321"
+          test -n "$FOUNDING_TEST_SUPABASE_SERVICE_ROLE_KEY"
+
+      - name: Run user-data and Founding 100 RLS tests
+        run: |
+          supabase test db supabase/tests/user_data_rls.test.sql
+          supabase test db supabase/tests/founding_membership_rls.test.sql
+
+      - name: Run the guarded 101-user concurrency test
+        run: npm test -- tests/foundingMembership.concurrency.test.ts
+
+      - name: Stop and destroy the disposable Supabase stack
+        if: always()
+        run: supabase stop --no-backup

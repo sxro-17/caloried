@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import DashboardSidebar from './DashboardSidebar'
+import LegalNavigation from './LegalNavigation'
 import './Help.css'
 
 const faqs = [
   {
     question: 'How do I add a food entry?',
-    answer: 'Open Food Log, choose the meal you want to update, and select Add Food. Enter the food details, then save the entry. The food will be included in that date’s meal and daily totals.',
+    answer: 'Open Food Log, choose the meal you want to update, and select Add Food. Enter the food details, including calories and optional macros for the selected serving amount, then save the entry. The food will be included in that date’s meal and daily totals.',
   },
   {
     question: 'How do I edit or delete a food entry?',
@@ -21,11 +22,15 @@ const faqs = [
   },
   {
     question: 'How does localStorage save my information?',
-    answer: 'Calorie’d stores your food entries, profile details, and nutrition goals in your browser’s localStorage. This keeps the information available when you refresh or reopen the site in the same browser.',
+    answer: 'Guest food entries, profile details, and nutrition goals stay in this browser’s localStorage. When you are signed in, your account data synchronizes through your account instead.',
   },
   {
     question: 'Why does my data not synchronize across devices?',
-    answer: 'Your information is currently stored only in the browser you are using. Because there is no account or cloud database in Version 1, changes on one device are not shared with another device.',
+    answer: 'Guest-mode information is stored only in the browser you are using. Signed-in account data can synchronize through your account, while guest data remains isolated until you choose to import it.',
+  },
+  {
+    question: 'Does Calorie’d look up nutrition automatically?',
+    answer: 'No. Calorie’d is a manual nutrition tracking tool. Enter the calories and optional macros for the serving amount you selected; Calorie’d calculates totals and progress from those values.',
   },
 ]
 
@@ -70,6 +75,7 @@ function Help() {
           <div className="good-to-know-mark" aria-hidden="true">i</div>
           <div><p className="dashboard-kicker">A helpful reminder</p><h2 id="good-to-know-heading">Good to Know</h2><p>Nutrition information is entered manually, so check serving sizes and nutrition values for accuracy before saving an entry.</p></div>
         </section>
+        <section className="help-card help-legal-card" aria-labelledby="help-legal-heading"><div className="help-section-heading"><p className="dashboard-kicker">Legal &amp; Privacy</p><h2 id="help-legal-heading">Information and service terms</h2></div><p>Review the information Calorie’d handles, your privacy rights, and the terms for using the service.</p><LegalNavigation /></section>
       </main>
     </div>
   )

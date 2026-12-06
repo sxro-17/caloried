@@ -1,0 +1,184 @@
+// @vitest-environment node
+
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+
+const disposable = process.env.FOUNDING_TEST_DISPOSABLE === 'true'
+const describeDisposable = describe.skipIf(!disposable)
+
+function assertLocalTestUrl(rawUrl: string) {
+  let parsedUrl: URL
+  try {
+    parsedUrl = new URL(rawUrl)
+  } catch {
+    throw new Error('FOUNDING_TEST_SUPABASE_URL must be a valid local URL.')
+  }
+
+  const allowedHosts = new Set(['127.0.0.1', 'localhost', '[::1]'])
+  if (parsedUrl.protocol !== 'http:' || !allowedHosts.has(parsedUrl.hostname) || parsedUrl.port !== '54321') {
+    throw new Error('Concurrency tests accept only the local Supabase API at http://127.0.0.1:54321, http://localhost:54321, or http://[::1]:54321.')
+  }
+}
+
+function assertServiceRoleKey(rawKey: string) {
+  const key = rawKey.trim()
+  const segments = key.split('.')
+  if (segments.length !== 3 || segments.some((segment) => segment.length === 0) || !/^ey[A-Za-z0-9._-]+$/.test(key)) {
+    throw new Error('FOUNDING_TEST_SUPABASE_SERVICE_ROLE_KEY is not a compact local JWT.')
+  }
+}
+
+function summarizeSetupError(error: unknown) {
+  if (!error || typeof error !== 'object') return 'unknown error'
+  const details = error as { code?: unknown; status?: unknown; message?: unknown }
+  const message = typeof details.message === 'string'
+    ? details.message.replace(/ey[A-Za-z0-9._-]+/g, '[redacted]').slice(0, 160)
+    : 'unknown error'
+  return `code=${String(details.code ?? 'none')} status=${String(details.status ?? 'none')} message=${message}`
+}
+
+type SetupResponse = { data: unknown; error: unknown; count?: number | null }
+
+export async function runSetupOperation<T extends SetupResponse>(label: string, operation: () => Promise<T>) {
+  console.info(`[founding-concurrency] ${label}: started`)
+  try {
+    const result = await operation()
+    if (result.error) throw result.error
+    console.info(`[founding-concurrency] ${label}: completed`)
+    return result
+  } catch (error) {
+    console.error(`[founding-concurrency] ${label}: failed (${summarizeSetupError(error)})`)
+    throw new Error(`Founding concurrency setup failed during ${label}.`)
+  }
+}
+
+export function requireCount(label: string, response: SetupResponse) {
+  if (typeof response.count !== 'number') {
+    throw new Error(`${label} did not return an exact numeric count.`)
+  }
+  return response.count
+}
+
+describeDisposable('founding membership concurrency', () => {
+  let admin: SupabaseClient
+  const userIds: string[] = []
+
+  beforeAll(async () => {
+    const url = process.env.FOUNDING_TEST_SUPABASE_URL
+    const key = process.env.FOUNDING_TEST_SUPABASE_SERVICE_ROLE_KEY
+    if (!url || !key) throw new Error('Disposable Founding 100 test variables are missing.')
+    assertLocalTestUrl(url)
+    assertServiceRoleKey(key)
+    admin = createClient(url, key.trim(), { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } })
+
+    const configResponse = await runSetupOperation('read program configuration', () => admin
+      .from('founding_program_config')
+      .select('enrollment_open, opened_at, closed_at, max_slots')
+      .eq('program_key', 'founding_100')
+      .maybeSingle())
+    const config = configResponse.data as {
+      enrollment_open: boolean
+      opened_at: string | null
+      closed_at: string | null
+      max_slots: number
+    } | null
+    if (!config || config.enrollment_open || config.opened_at || config.closed_at || config.max_slots !== 100) {
+      throw new Error('Disposable database is not in the expected closed, empty Founding 100 state.')
+    }
+
+    const slotsResponse = await runSetupOperation('read slot allocation state', () => admin
+      .from('founding_slot_allocations')
+      .select('slot_number, verification_event_id'))
+    const slots = slotsResponse.data as Array<{ slot_number: number; verification_event_id: number | null }> | null
+    if (!slots) throw new Error('Disposable database returned no slot allocation rows.')
+    if (slots.length !== 100 || slots.some((slot) => slot.verification_event_id !== null)) {
+      throw new Error('Disposable database must contain exactly 100 unallocated slots.')
+    }
+
+    const entitlementResponse = await runSetupOperation('read entitlement state', () => admin
+      .from('founding_entitlements')
+      .select('user_id', { count: 'exact', head: true }))
+    const entitlementCount = requireCount('Founding entitlement state', entitlementResponse)
+    if (entitlementCount !== 0) throw new Error('Disposable database must not contain founding entitlements.')
+
+    const eventResponse = await runSetupOperation('read verification event state', () => admin
+      .from('founding_verification_events')
+      .select('event_id', { count: 'exact', head: true }))
+    const eventCount = requireCount('Founding verification event state', eventResponse)
+    if (eventCount !== 0) throw new Error('Disposable database must not contain verification events.')
+
+    await runSetupOperation('disable processing grace period for test', () => admin
+      .from('founding_program_config')
+      .update({ processing_delay_seconds: 0 })
+      .eq('program_key', 'founding_100'))
+
+    await runSetupOperation('open disposable enrollment', () => admin.rpc('open_founding_enrollment'))
+
+    // GoTrue performs an email-availability check for every createUser call.
+    // Keep setup bounded so the disposable Auth/Postgres stack is not flooded;
+    // the membership allocation race remains concurrent below.
+    const creationBatchSize = 8
+    for (let batchStart = 0; batchStart < 101; batchStart += creationBatchSize) {
+      const batchSize = Math.min(creationBatchSize, 101 - batchStart)
+      await Promise.all(Array.from({ length: batchSize }, async (_, offset) => {
+        const index = batchStart + offset
+        const userResponse = await runSetupOperation(`create eligible test user ${index + 1}`, () => admin.auth.admin.createUser({
+          email: `founding-concurrency-${Date.now()}-${index}@example.test`,
+          password: 'FoundingTestPassword123!',
+          email_confirm: true,
+        }))
+        const user = (userResponse.data as { user?: { id: string } } | null)?.user
+        if (!user) throw new Error(`Test user ${index + 1} was not created.`)
+        userIds.push(user.id)
+      }))
+    }
+  }, 30000)
+
+  afterAll(async () => {
+    if (!admin || userIds.length === 0) return
+    const cleanupResults = await Promise.allSettled(userIds.map(async (userId) => {
+      const { error } = await admin.auth.admin.deleteUser(userId)
+      if (error) throw error
+    }))
+    const cleanupFailure = cleanupResults.find((result) => result.status === 'rejected')
+    if (cleanupFailure?.status === 'rejected') {
+      console.error(`[founding-concurrency] cleanup failed (${summarizeSetupError(cleanupFailure.reason)})`)
+      throw new Error('Founding concurrency test cleanup failed.')
+    }
+  }, 30000)
+
+  it('allocates exactly 100 slots under concurrent worker calls and rejects the 101st', async () => {
+    const workerResults = await Promise.all(
+      Array.from({ length: 12 }, () => admin.rpc('process_founding_verification_events', { p_limit: 100 })),
+    )
+    const workerError = workerResults.find(({ error }) => error)?.error
+    if (workerError) throw workerError
+
+    const { count: entitlementCount, error: entitlementError } = await admin
+      .from('founding_entitlements')
+      .select('user_id', { count: 'exact', head: true })
+    if (entitlementError) throw entitlementError
+
+    const { count: slotCount, error: slotError } = await admin
+      .from('founding_slot_allocations')
+      .select('slot_number', { count: 'exact', head: true })
+      .not('verification_event_id', 'is', null)
+    if (slotError) throw slotError
+
+    expect(entitlementCount).toBe(100)
+    expect(slotCount).toBe(100)
+
+    const { data: events, error: eventError } = await admin
+      .from('founding_verification_events')
+      .select('user_id, status, status_reason, verified_at, event_id')
+      .in('user_id', userIds)
+      .order('verified_at', { ascending: true })
+      .order('event_id', { ascending: true })
+    if (eventError) throw eventError
+
+    expect(events).toHaveLength(101)
+    expect(events.filter((event) => event.status === 'allocated')).toHaveLength(100)
+    expect(events.filter((event) => event.status === 'skipped' && event.status_reason === 'program_full')).toHaveLength(1)
+    expect(events.at(-1)).toMatchObject({ status: 'skipped', status_reason: 'program_full' })
+  })
+})
