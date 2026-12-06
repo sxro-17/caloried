@@ -2,10 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../supabaseClient'
 import { AuthContext, type AuthContextValue } from './AuthContext'
-
-function genericAuthError(action: 'sign in' | 'sign up' | 'sign out' | 'password reset' | 'password update') {
-  return `We could not complete your ${action} request. Please check your details and try again.`
-}
+import { authErrorMessage } from './authErrors'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
@@ -34,23 +31,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     async signIn(email, password) {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
-      return { error: error ? genericAuthError('sign in') : null }
+      return { error: authErrorMessage('sign in', error) }
     },
     async signUp(email, password) {
       const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/dashboard` } })
-      return { error: error ? genericAuthError('sign up') : null, confirmationRequired: !error && !data.session }
+      return { error: authErrorMessage('sign up', error), confirmationRequired: !error && !data.session }
     },
     async signOut() {
       const { error } = await supabase.auth.signOut()
-      return { error: error ? genericAuthError('sign out') : null }
+      return { error: authErrorMessage('sign out', error) }
     },
     async resetPassword(email) {
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/update-password` })
-      return { error: error ? genericAuthError('password reset') : null }
+      return { error: authErrorMessage('password reset', error) }
     },
     async updatePassword(password) {
       const { error } = await supabase.auth.updateUser({ password })
-      return { error: error ? genericAuthError('password update') : null }
+      return { error: authErrorMessage('password update', error) }
     },
   }), [loading, session])
 
