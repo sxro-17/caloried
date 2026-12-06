@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import AuthLayout from './auth/AuthLayout'
 import { useAuth } from './auth/useAuth'
+import PasswordField from './auth/PasswordField'
 import './Auth.css'
 
 function UpdatePassword() {
@@ -26,7 +27,7 @@ function UpdatePassword() {
     else setMessage('Your password has been updated. You can now use it to log in.')
   }
 
-  return <AuthLayout eyebrow="Account recovery" title="Choose a new password" description="Set a new password for your Calorie’d account.">{!loading && user ? <form className="auth-form" onSubmit={handleSubmit} noValidate><div className="auth-field"><label htmlFor="new-password">New password</label><input id="new-password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} aria-invalid={Boolean(error)} /></div><div className="auth-field"><label htmlFor="confirm-new-password">Confirm new password</label><input id="confirm-new-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} aria-invalid={Boolean(error)} /></div>{error && <p className="auth-error" role="alert">{error}</p>}{message && <p className="auth-success" role="status">{message}</p>}<button className="auth-submit" type="submit" disabled={submitting}>{submitting ? 'Updating…' : 'Update password'}</button></form> : !loading && <p className="auth-error" role="alert">{recoveryLinkError}</p>}</AuthLayout>
+  return <AuthLayout eyebrow="Account recovery" title="Choose a new password" description="Set a new password for your Calorie’d account.">{!loading && user ? <form className="auth-form" onSubmit={handleSubmit} noValidate><PasswordField id="new-password" label="New password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} invalid={Boolean(error)} /><PasswordField id="confirm-new-password" label="Confirm new password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} invalid={Boolean(error)} />{error && <p className="auth-error" role="alert">{error}</p>}{message && <p className="auth-success" role="status">{message}</p>}<button className="auth-submit" type="submit" disabled={submitting}>{submitting ? 'Updating…' : 'Update password'}</button></form> : !loading && <p className="auth-error" role="alert">{recoveryLinkError}</p>}</AuthLayout>
 }
 
 export default UpdatePassword
