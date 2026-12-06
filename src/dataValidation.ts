@@ -33,9 +33,7 @@ export function normalizeFoodEntry(entry: FoodEntry): FoodEntry { return { ...en
 export function isValidProfileData(value: unknown): value is ProfileData {
   if (!value || typeof value !== 'object') return false
   const profile = value as Partial<ProfileData>
-  if (typeof profile.fullName !== 'string' || profile.fullName.trim().length < 1 || profile.fullName.trim().length > 120 || typeof profile.age !== 'string' || typeof profile.height !== 'string' || typeof profile.weight !== 'string') return false
-  const numericFields: Array<[string, string, number, number]> = [['age', profile.age, 1, 120], ['height', profile.height, 50, 250], ['weight', profile.weight, 20, 500]]
-  return numericFields.every(([, raw, min, max]) => raw === '' || (Number.isInteger(Number(raw)) && Number(raw) >= min && Number(raw) <= max))
+  return typeof profile.displayName === 'string' && profile.displayName.trim().length >= 1 && profile.displayName.trim().length <= 120
 }
 
 export function isValidNutritionGoals(value: unknown): value is NutritionGoals {

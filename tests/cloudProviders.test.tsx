@@ -36,9 +36,9 @@ function chain<T>(terminal: Promise<T>) {
   return builder
 }
 
-function userDataResponse(fullName: string) {
+function userDataResponse(displayName: string) {
   return {
-    profile: { data: { full_name: fullName, age: null, height_cm: null, weight_kg: null }, error: null },
+    profile: { data: { display_name: displayName }, error: null },
     goals: { data: { calories: 2200, protein: 128, carbohydrates: 310, fat: 76 }, error: null },
   }
 }
@@ -48,10 +48,10 @@ function UserDataProbe() {
   return <>
     <span data-testid="loading">{String(loading)}</span>
     <span data-testid="error">{error}</span>
-    <span data-testid="profile">{profile?.fullName ?? ''}</span>
+    <span data-testid="profile">{profile?.displayName ?? ''}</span>
     <span data-testid="calories">{nutritionGoals?.calories ?? ''}</span>
     <button type="button" onClick={retryUserData}>Retry user data</button>
-    <button type="button" onClick={() => void saveProfile({ fullName: 'Saved A', age: '', height: '', weight: '' })}>Save profile</button>
+    <button type="button" onClick={() => void saveProfile({ displayName: 'Saved A' })}>Save profile</button>
   </>
 }
 
@@ -99,7 +99,7 @@ afterEach(() => {
 
 describe('cloud loading resilience', () => {
   it('times out stalled profile and goal loads, shows an error, and never uses guest data', async () => {
-    localStorage.setItem(profileStorageKey, JSON.stringify({ fullName: 'Guest Name', age: '', height: '', weight: '' }))
+    localStorage.setItem(profileStorageKey, JSON.stringify({ displayName: 'Guest Name',  }))
     localStorage.setItem(settingsStorageKey, JSON.stringify({ calories: 1800, protein: 90, carbohydrates: 200, fat: 60 }))
     configureUserDataLoads(new Promise(() => {}), new Promise(() => {}))
     renderUserData()
@@ -201,7 +201,7 @@ describe('account and storage isolation', () => {
       if (table === 'profiles') {
         loadNumber += 1
         const name = loadNumber === 1 ? 'Cloud A' : 'Cloud B'
-        const builder: any = chain(Promise.resolve({ data: { full_name: name, age: null, height_cm: null, weight_kg: null }, error: null }))
+        const builder: any = chain(Promise.resolve({ data: { display_name: name }, error: null }))
         builder.upsert = vi.fn(() => save.promise)
         return builder
       }

@@ -42,7 +42,7 @@ export function PrivacyPage() {
       <p>Calorie’d is operated by an independent developer. <strong>Operator legal name, registered address, and Data Protection Officer details, if applicable:</strong> pending owner confirmation. The official support and privacy contact is <a href="mailto:hellocaloried@gmail.com">hellocaloried@gmail.com</a>.</p>
 
       <h2>Information collected</h2>
-      <p>When you create an account, Calorie’d receives your email address and password through Supabase Auth. The application does not store your password in its own tables. When you edit your profile, you may provide your full name, age, height, and weight.</p>
+      <p>When you create an account, Calorie’d receives your email address for authentication through Supabase Auth. The application does not store your password in its own tables. You may choose a display name, including a nickname; a real name, age, height, or weight is not required or collected as profile information.</p>
       <p>You may also enter food and nutrition information, including food name, date, meal category, serving size, serving unit, calories, protein, carbohydrates, and fat. Nutrition goals include daily calories, protein, carbohydrates, and fat targets.</p>
 
       <h2>Guest data and account data</h2>
@@ -66,7 +66,7 @@ export function PrivacyPage() {
       <p>The application does not create its own cookies, use sessionStorage, or include an analytics or advertising SDK. It uses browser localStorage for guest data and authentication persistence. Hosting, authentication, database, and email providers may maintain their own operational logs under their respective terms and policies.</p>
 
       <h2>Nutrition information is manual</h2>
-      <p>Calorie’d is a manual nutrition tracking tool, not a medical service. You enter calories and optional macros for the selected serving amount. Calorie’d calculates totals, remaining calories, progress, and seven-day history from those entries. It does not automatically determine food nutritional content and does not provide medical advice, diagnosis, or treatment.</p>
+      <p>Calorie’d is a manual nutrition tracking tool, not a medical service. You enter food and nutrition records and define your own nutrition goals. Calorie’d calculates totals, remaining calories, progress, and seven-day history from those records. It does not provide personalized dietary recommendations, medical advice, diagnosis, or treatment.</p>
 
       <h2>Retention and deletion</h2>
       <p>Guest data remains in browser storage until it is cleared or overwritten. Authenticated data is retained as necessary to operate the service and meet applicable legal obligations. Authenticated food entries can be deleted individually in the Food Log. There is currently no self-service account deletion, profile deletion, nutrition-goal deletion, or data-export feature in the application.</p>
@@ -95,7 +95,7 @@ export function TermsPage() {
       <p>These draft terms describe the current Calorie’d Version 2 service and are pending owner and legal review.</p>
 
       <h2>Using Calorie’d</h2>
-      <p>Calorie’d provides a manual tool for recording food entries, nutrition goals, profile information, and related summaries. Version 2 remains free for everyone. You are responsible for the accuracy of information you enter and for maintaining access to your account.</p>
+      <p>Calorie’d provides a manual tool for recording food entries, user-defined nutrition goals, a user-chosen display name, and related summaries. Version 2 remains free for everyone. You are responsible for the accuracy of information you enter and for maintaining access to your account.</p>
 
       <h2>Manual nutrition tracking</h2>
       <p>You enter calories and optional macros for the serving amount you select. Calorie’d calculates totals and progress from your entries; it does not automatically determine nutrition content and is not a medical service. Do not rely on the service as a substitute for professional medical or dietary advice.</p>

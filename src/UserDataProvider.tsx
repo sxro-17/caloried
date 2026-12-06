@@ -5,11 +5,11 @@ import { loadProfile, saveProfile as saveGuestProfile, type ProfileData } from '
 import { isNutritionGoals, loadNutritionGoals, saveNutritionGoals as saveGuestNutritionGoals, type NutritionGoals } from './settingsData'
 import { UserDataContext, type UserDataContextValue } from './UserDataContext'
 
-type CloudProfile = { full_name: string; age: number | null; height_cm: number | string | null; weight_kg: number | string | null }
+type CloudProfile = { display_name: string }
 type CloudGoals = { calories: number | string; protein: number | string; carbohydrates: number | string; fat: number | string }
 
 function mapProfile(row: CloudProfile): ProfileData {
-  return { fullName: row.full_name, age: row.age === null ? '' : String(row.age), height: row.height_cm === null ? '' : String(row.height_cm), weight: row.weight_kg === null ? '' : String(row.weight_kg) }
+  return { displayName: row.display_name }
 }
 function mapGoals(row: CloudGoals): NutritionGoals {
   return { calories: Number(row.calories), protein: Number(row.protein), carbohydrates: Number(row.carbohydrates), fat: Number(row.fat) }
@@ -91,7 +91,7 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
     void (async () => {
       try {
         const [profileResult, goalsResult] = await withTimeout(Promise.all([
-          supabase.from('profiles').select('full_name,age,height_cm,weight_kg').eq('user_id', userId).maybeSingle(),
+          supabase.from('profiles').select('display_name').eq('user_id', userId).maybeSingle(),
           supabase.from('nutrition_goals').select('calories,protein,carbohydrates,fat').eq('user_id', userId).maybeSingle(),
         ]), cloudLoadTimeoutMs)
         if (!active || generation !== generationRef.current) return
@@ -134,7 +134,7 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
         if (didSave && isCurrentSave()) setProfile(profileToSave)
         return didSave
       }
-      const { error: saveError } = await withTimeout(supabase.from('profiles').upsert({ user_id: user.id, full_name: profileToSave.fullName, age: profileToSave.age ? Number(profileToSave.age) : null, height_cm: profileToSave.height ? Number(profileToSave.height) : null, weight_kg: profileToSave.weight ? Number(profileToSave.weight) : null }, { onConflict: 'user_id' }), cloudSaveTimeoutMs)
+      const { error: saveError } = await withTimeout(supabase.from('profiles').upsert({ user_id: user.id, display_name: profileToSave.displayName }, { onConflict: 'user_id' }), cloudSaveTimeoutMs)
       if (saveError) return false
       if (!isCurrentSave()) return false
       setProfile(profileToSave)
@@ -178,4 +178,3 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
   const value: UserDataContextValue = { profile, nutritionGoals, loading, error, profileSaving, goalsSaving, saveProfile, saveNutritionGoals, retryUserData }
   return <UserDataContext.Provider value={value}>{children}</UserDataContext.Provider>
 }
-

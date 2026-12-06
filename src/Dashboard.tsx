@@ -37,7 +37,7 @@ function Dashboard() {
   const { entries, loading: foodLoading, error: foodError, refreshEntries } = useFoodEntries()
   const { profile, nutritionGoals: goals, loading: userDataLoading, error: userDataError, retryUserData } = useUserData()
   if (userDataLoading || !profile || !goals || userDataError) return <div className="dashboard-shell"><DashboardSidebar active="dashboard" /><main className="dashboard-main">{userDataLoading && <p role="status">Loading your profile and nutrition goals…</p>}{userDataError && <div className="storage-warning" role="alert"><span>{userDataError}</span><button type="button" onClick={retryUserData}>Try again</button></div>}{!userDataLoading && !userDataError && (!profile || !goals) && <p className="storage-warning" role="alert">Your account data is unavailable. Please refresh and try again.</p>}</main></div>
-  const displayName = profile.fullName.trim() || 'User'
+  const displayName = profile.displayName.trim() || 'User'
   const dashboardCurrentDate = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(now)
   const dashboardGreeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 18 ? 'Good afternoon' : 'Good evening'
   const todayEntries = getEntriesForDate(entries, dateKey(now))

@@ -18,6 +18,15 @@ describe('guest data validation and preview snapshots', () => {
     expect(localStorage.getItem(foodEntriesStorageKey)).toBe(raw)
   })
 
+  it('migrates legacy profile fields to a display-name-only record', () => {
+    localStorage.setItem('caloried-profile-v1', JSON.stringify({ fullName: 'Nickname', age: '35', height: '170', weight: '70' }))
+
+    const preview = readGuestImportPreview()
+
+    expect(preview.profile).toEqual({ displayName: 'Nickname' })
+    expect(JSON.parse(localStorage.getItem('caloried-profile-v1') ?? '{}')).toEqual({ displayName: 'Nickname' })
+  })
+
   it('reports invalid dates, serving units, numeric limits, and malformed legacy records without importing them', () => {
     const raw = JSON.stringify([
       validEntry({ date: '2026-02-30' }),

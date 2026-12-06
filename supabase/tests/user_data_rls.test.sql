@@ -5,7 +5,7 @@
 
 begin;
 
-select plan(79);
+select plan(82);
 
 select tests.create_supabase_user('user1@test.com');
 select tests.create_supabase_user('user2@test.com');
@@ -50,7 +50,7 @@ values
   );
 
 update public.profiles
-set full_name = 'User Two'
+set display_name = 'User Two'
 where user_id = tests.get_supabase_uid('user2@test.com');
 
 update public.nutrition_goals
@@ -71,6 +71,22 @@ select is(
   (select relrowsecurity from pg_catalog.pg_class where oid = 'public.food_entries'::regclass),
   true,
   'RLS is enabled on food_entries'
+);
+
+select is(
+  (select count(*)::integer from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'display_name'),
+  1,
+  'Profiles store a display name'
+);
+select is(
+  (select count(*)::integer from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name in ('full_name', 'age', 'height_cm', 'weight_kg')),
+  0,
+  'Profiles do not store real-name or biometric fields'
+);
+select is(
+  (select count(*)::integer from pg_catalog.pg_trigger where tgrelid = 'public.profiles'::regclass and tgname in ('profiles_set_updated_at', 'profiles_prevent_user_id_change')),
+  2,
+  'Profile security triggers remain installed'
 );
 
 -- Explicit Data API grants: authenticated users retain only the operations
@@ -125,7 +141,7 @@ select is(
 select lives_ok(
   $$
     update public.profiles
-    set full_name = 'User One'
+    set display_name = 'User One'
     where user_id = tests.get_supabase_uid('user1@test.com')
   $$,
   'User 1 can update their own profile'
@@ -159,7 +175,7 @@ select throws_ok(
 select tests.authenticate_as('insert-user1@test.com');
 select lives_ok(
   $$
-    insert into public.profiles (user_id, full_name)
+    insert into public.profiles (user_id, display_name)
     values (tests.get_supabase_uid('insert-user1@test.com'), 'Profile Insert Fixture')
   $$,
   'A dedicated authenticated fixture can insert its own profile'
@@ -228,7 +244,7 @@ select throws_ok(
 
 select throws_ok(
   $$
-    insert into public.profiles (user_id, full_name)
+    insert into public.profiles (user_id, display_name)
     values (tests.get_supabase_uid('user2@test.com'), 'Cross-user profile')
   $$,
   '42501',
@@ -285,7 +301,7 @@ select is(
 select tests.authenticate_as('user2@test.com');
 
 select is(
-  (select full_name from public.profiles),
+  (select display_name from public.profiles),
   'User Two',
   'User 2 profile survived User 1 access attempts'
 );
@@ -303,7 +319,7 @@ select is(
 select lives_ok(
   $$
     update public.profiles
-    set full_name = 'User Two Updated'
+    set display_name = 'User Two Updated'
     where user_id = tests.get_supabase_uid('user2@test.com')
   $$,
   'User 2 can update their own profile'
@@ -337,7 +353,7 @@ select throws_ok(
 select tests.authenticate_as('insert-user2@test.com');
 select lives_ok(
   $$
-    insert into public.profiles (user_id, full_name)
+    insert into public.profiles (user_id, display_name)
     values (tests.get_supabase_uid('insert-user2@test.com'), 'User Two Insert Fixture')
   $$,
   'A second authenticated fixture can insert its own profile'
@@ -430,7 +446,7 @@ select lives_ok(
 
 select tests.authenticate_as('user1@test.com');
 select is(
-  (select full_name from public.profiles),
+  (select display_name from public.profiles),
   'User One',
   'User 1 profile survived User 2 access attempts'
 );
@@ -481,7 +497,7 @@ select throws_ok(
 
 select throws_ok(
   $$
-    insert into public.profiles (user_id, full_name)
+    insert into public.profiles (user_id, display_name)
     values (null, 'Anonymous profile')
   $$,
   '42501',

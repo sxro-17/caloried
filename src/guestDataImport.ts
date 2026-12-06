@@ -1,8 +1,8 @@
 import { readStoredFoodEntries } from './foodData'
-import { isValidNutritionGoals, isValidProfileData } from './dataValidation'
+import { isValidNutritionGoals } from './dataValidation'
 import type { FoodEntry } from './foodData'
 import type { NutritionGoals } from './settingsData'
-import type { ProfileData } from './profileData'
+import { normalizeProfileValue, type ProfileData } from './profileData'
 
 export const guestImportMetadataKey = 'caloried-guest-import-metadata-v1'
 export const guestImportDismissedKey = 'caloried-guest-import-dismissed-v1'
@@ -27,7 +27,13 @@ function parseProfile(value: string | null): { value: ProfileData | null; invali
   if (value === null) return { value: null, invalid: false }
   try {
     const parsed: unknown = JSON.parse(value)
-    return isValidProfileData(parsed) ? { value: { ...(parsed as ProfileData), fullName: (parsed as ProfileData).fullName.trim() }, invalid: false } : { value: null, invalid: true }
+    const profile = normalizeProfileValue(parsed)
+    if (!profile) {
+      if (parsed && typeof parsed === 'object' && ['fullName', 'age', 'height', 'weight'].some((field) => field in parsed)) localStorage.removeItem(profileStorageKey)
+      return { value: null, invalid: true }
+    }
+    if (JSON.stringify(parsed) !== JSON.stringify(profile)) localStorage.setItem(profileStorageKey, JSON.stringify(profile))
+    return { value: profile, invalid: false }
   } catch { return { value: null, invalid: true } }
 }
 

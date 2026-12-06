@@ -37,7 +37,7 @@ function DashboardSidebar({ active }: { active: 'dashboard' | 'food' | 'history'
   const [loggingOut, setLoggingOut] = useState(false)
   const accountMenuRef = useRef<HTMLDivElement>(null)
   const menuItemRefs = useRef<Array<HTMLAnchorElement | HTMLButtonElement | null>>([])
-  const profileName = user ? profile?.fullName.trim() || (userDataLoading ? 'Loading…' : 'User') : profile?.fullName.trim() || 'Guest'
+  const profileName = user ? profile?.displayName.trim() || (userDataLoading ? 'Loading…' : 'User') : profile?.displayName.trim() || 'Guest'
   useEffect(() => {
     if (!menuOpen) return
     function closeOnEscape(event: KeyboardEvent) { if (event.key === 'Escape') setMenuOpen(false) }

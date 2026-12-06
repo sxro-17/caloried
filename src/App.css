@@ -82,10 +82,11 @@
 .site-footer-legal { align-self: center; grid-column: 2; grid-row: 1; justify-content: flex-end; }
 .site-footer-bottom { color: rgba(17,24,39,.55); font-size: 11px; grid-column: 2; grid-row: 2; padding-top: 0; text-align: right; }
 .site-footer-bottom span { display: block; }
-.legal-nav-rows { border-top: 1px solid #e8efeb; margin-top: 22px; }
-.legal-nav-row { align-items: center; border-bottom: 1px solid #e8efeb; color: var(--dashboard-navy); display: flex; gap: 14px; min-height: 76px; padding: 12px 4px; text-decoration: none; transition: background .18s ease, padding .18s ease; }
-.legal-nav-row:hover { background: #f7fbf8; padding-left: 10px; padding-right: 10px; }
-.legal-nav-row:focus-visible { border-radius: 7px; outline: 3px solid rgba(65,125,103,.28); outline-offset: 2px; }
+.legal-nav-rows { border-top: 1px solid #e8efeb; margin-top: 22px; padding-top: 4px; }
+.legal-nav-row { align-items: center; border-bottom: 1px solid #e8efeb; border-radius: 8px; color: var(--dashboard-navy); display: flex; gap: 14px; min-height: 76px; padding: 12px 4px; text-decoration: none; transition: background-color .18s ease, box-shadow .18s ease; }
+.legal-nav-row:last-child { border-bottom: 0; }
+.legal-nav-row:hover { background: #f7fbf8; box-shadow: 0 0 0 4px #f7fbf8; }
+.legal-nav-row:focus-visible { outline: 3px solid rgba(65,125,103,.28); outline-offset: 2px; }
 .legal-nav-icon { align-items: center; background: #eef8f2; border-radius: 9px; color: #417d67; display: flex; flex: 0 0 38px; height: 38px; justify-content: center; }
 .legal-nav-icon svg, .legal-nav-chevron { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
 .legal-nav-icon svg { height: 19px; width: 19px; }
@@ -93,6 +94,8 @@
 .legal-nav-copy strong { font-size: 14px; font-weight: 700; }
 .legal-nav-copy span { color: var(--dashboard-muted); font-size: 12px; line-height: 1.45; }
 .legal-nav-chevron { color: #8aa599; flex: 0 0 18px; height: 18px; width: 18px; }
+.legal-nav-row:focus-visible .legal-nav-chevron, .legal-nav-row:hover .legal-nav-chevron { color: #417d67; }
+@media (prefers-reduced-motion: reduce) { .legal-nav-row { transition: none; } }
 .site-footer-brand p { margin-left: 0; }
 @media (max-width: 520px) {
   .site-footer { grid-template-columns: 1fr; row-gap: 15px; }
@@ -100,6 +103,5 @@
   .site-footer-legal { grid-column: 1; grid-row: 2; justify-content: flex-start; }
   .site-footer-bottom { grid-column: 1; grid-row: 3; text-align: center; }
   .legal-nav-row { gap: 10px; min-height: 70px; padding-left: 0; padding-right: 0; }
-  .legal-nav-row:hover { padding-left: 5px; padding-right: 5px; }
   .legal-nav-copy span { font-size: 11px; }
 }
