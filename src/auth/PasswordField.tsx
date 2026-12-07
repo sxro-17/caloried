@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent } from 'react'
+import { passwordRequirements } from './validation'
 
 type PasswordFieldProps = {
   id: string
@@ -8,6 +9,7 @@ type PasswordFieldProps = {
   invalid?: boolean
   onChange: (event: ChangeEvent<HTMLInputElement>) => void
   hint?: string
+  showRequirements?: boolean
 }
 
 function EyeIcon({ hidden }: { hidden: boolean }) {
@@ -15,7 +17,7 @@ function EyeIcon({ hidden }: { hidden: boolean }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18" /><path d="M10.94 10.94a3 3 0 1 0 4.24 4.24" /><path d="M6.71 6.71C4.93 7.83 3.5 9.66 2.37 12a1 1 0 0 0 0 .88C4.12 16.37 7.64 19 12 19c1.68 0 3.26-.39 4.66-1.08" /><path d="M10.73 5.08A10.75 10.75 0 0 1 21.63 11.5a1 1 0 0 1 0 .88c-.33.65-.73 1.27-1.2 1.84" /></svg>
 }
 
-export default function PasswordField({ id, label, value, autoComplete, invalid, onChange, hint }: PasswordFieldProps) {
+export default function PasswordField({ id, label, value, autoComplete, invalid, onChange, hint, showRequirements }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false)
   return <div className="auth-field">
     <label htmlFor={id}>{label}</label>
@@ -26,5 +28,6 @@ export default function PasswordField({ id, label, value, autoComplete, invalid,
       </button>
     </div>
     {hint && <small>{hint}</small>}
+    {showRequirements && <ul className="password-requirements" aria-label={`${label} requirements`}>{passwordRequirements(value).map((requirement) => <li className={requirement.valid ? 'is-valid' : ''} key={requirement.label}><span aria-hidden="true">{requirement.valid ? '✓' : '○'}</span>{requirement.label}</li>)}</ul>}
   </div>
 }

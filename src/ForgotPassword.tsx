@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import AuthLayout from './auth/AuthLayout'
 import { useAuth } from './auth/useAuth'
 import './Auth.css'
+import { isValidEmail } from './auth/validation'
 
 function ForgotPassword() {
   const { resetPassword } = useAuth()
@@ -14,7 +15,7 @@ function ForgotPassword() {
     event.preventDefault()
     setError('')
     setMessage('')
-    if (!email.trim() || !/^\S+@\S+\.\S+$/.test(email)) { setError('Enter a valid email address.'); return }
+    if (!isValidEmail(email)) { setError('Enter a valid email address.'); return }
     setSubmitting(true)
     const result = await resetPassword(email.trim())
     setSubmitting(false)

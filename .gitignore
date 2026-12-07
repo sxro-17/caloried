@@ -28,3 +28,6 @@ playwright-report/
 *.njsproj
 *.sln
 *.sw?
+
+# Local-only legal publication checklist
+PRIVATE_LEGAL_REVIEW_CHECKLIST.md

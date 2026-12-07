@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../supabaseClient'
 import { AuthContext, type AuthContextValue } from './AuthContext'
-import { authErrorMessage } from './authErrors'
+import { authErrorCode, authErrorMessage } from './authErrors'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
@@ -31,11 +31,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     async signIn(email, password) {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
-      return { error: authErrorMessage('sign in', error) }
+      return { error: authErrorMessage('sign in', error), errorCode: authErrorCode(error) }
     },
     async signUp(email, password) {
       const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/dashboard` } })
       return { error: authErrorMessage('sign up', error), confirmationRequired: !error && !data.session }
+    },
+    async resendVerification(email) {
+      const { error } = await supabase.auth.resend({ type: 'signup', email })
+      return { error: authErrorMessage('verification resend', error) }
     },
     async signOut() {
       const { error } = await supabase.auth.signOut()
