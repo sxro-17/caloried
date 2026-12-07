@@ -3,7 +3,7 @@
 
 begin;
 
-select plan(40);
+select plan(41);
 
 select is(
   (select relrowsecurity from pg_catalog.pg_class where oid = 'public.founding_program_config'::regclass),
@@ -77,9 +77,13 @@ set enrollment_open = true,
 where program_key = 'founding_100';
 select tests.create_supabase_user('membership-unverified@test.com');
 update auth.users
-set email_confirmed_at = null,
-    confirmed_at = null
+set email_confirmed_at = null
 where email = 'membership-unverified@test.com';
+select is(
+  (select email_confirmed_at from auth.users where email = 'membership-unverified@test.com'),
+  null::timestamptz,
+  'The unverified fixture has a null email_confirmed_at'
+);
 select tests.authenticate_as('membership-unverified@test.com');
 select is(
   (select status from public.get_my_founding_membership_status()),
