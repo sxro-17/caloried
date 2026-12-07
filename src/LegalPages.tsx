@@ -4,154 +4,78 @@ import { getLegalHref, getLegalReturnPath, legalRoutes, navigateWithoutReload } 
 import { useAuth } from './auth/useAuth'
 import './LegalPages.css'
 
+const contact = <a href="mailto:hellocaloried@gmail.com">hellocaloried@gmail.com</a>
+const effectiveDate = 'December 7, 2026'
+
 function LegalLayout({ title, currentPath, children }: { title: string; currentPath: string; children: ReactNode }) {
   const { user } = useAuth()
   const returnPath = getLegalReturnPath(window.location.search, Boolean(user))
   const returnLabel = returnPath === '/' ? 'Back to Home' : returnPath === '/dashboard' ? 'Back to Dashboard' : `Back to ${returnPath.slice(1).replace('-', ' ').replace(/^./, (letter) => letter.toUpperCase())}`
   function navigate(event: MouseEvent<HTMLAnchorElement>, href: string) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    event.preventDefault()
-    navigateWithoutReload(href)
+    event.preventDefault(); navigateWithoutReload(href)
   }
-  return (
-    <main className="legal-page">
-      <header className="legal-header">
-        <div className="legal-header-top">
-          <Logo className="legal-logo" size="site" href={returnPath} aria-label="Calorie’d home" />
-          <a className="legal-home-link" href={returnPath} onClick={(event) => navigate(event, returnPath)}>← {returnLabel}</a>
-        </div>
-        <div className="legal-navigation-row">
-          <p className="legal-section-title">Legal &amp; Privacy</p>
-          <nav className="legal-tabs" aria-label="Legal navigation">
-            <a className={currentPath === legalRoutes.privacy ? 'active' : ''} aria-current={currentPath === legalRoutes.privacy ? 'page' : undefined} href={getLegalHref(legalRoutes.privacy, returnPath)} onClick={(event) => navigate(event, getLegalHref(legalRoutes.privacy, returnPath))}>Privacy</a>
-            <a className={currentPath === legalRoutes.terms ? 'active' : ''} aria-current={currentPath === legalRoutes.terms ? 'page' : undefined} href={getLegalHref(legalRoutes.terms, returnPath)} onClick={(event) => navigate(event, getLegalHref(legalRoutes.terms, returnPath))}>Terms</a>
-            <a className={currentPath === legalRoutes.founding ? 'active' : ''} aria-current={currentPath === legalRoutes.founding ? 'page' : undefined} href={getLegalHref(legalRoutes.founding, returnPath)} onClick={(event) => navigate(event, getLegalHref(legalRoutes.founding, returnPath))}>Founding 100</a>
-          </nav>
-        </div>
-      </header>
-      <article className="legal-card">
-        <h1>{title}</h1>
-        <p className="legal-review-note" role="note">Draft for owner review — this page is not final until the operator identity, contact details, and other open decisions below are confirmed.</p>
-        {children}
-      </article>
-      <footer className="legal-footer">
-        <a href="/">Make every bite calculated.</a>
-        <span>© 2026 Calorie’d</span>
-      </footer>
-    </main>
-  )
+  return <main className="legal-page"><header className="legal-header"><div className="legal-header-top"><Logo className="legal-logo" size="site" href={returnPath} aria-label="Calorie’d home" /><a className="legal-home-link" href={returnPath} onClick={(event) => navigate(event, returnPath)}>← {returnLabel}</a></div><div className="legal-navigation-row"><p className="legal-section-title">Legal &amp; Privacy</p><nav className="legal-tabs" aria-label="Legal navigation"><a className={currentPath === legalRoutes.privacy ? 'active' : ''} aria-current={currentPath === legalRoutes.privacy ? 'page' : undefined} href={getLegalHref(legalRoutes.privacy, returnPath)} onClick={(event) => navigate(event, getLegalHref(legalRoutes.privacy, returnPath))}>Privacy</a><a className={currentPath === legalRoutes.terms ? 'active' : ''} aria-current={currentPath === legalRoutes.terms ? 'page' : undefined} href={getLegalHref(legalRoutes.terms, returnPath)} onClick={(event) => navigate(event, getLegalHref(legalRoutes.terms, returnPath))}>Terms</a><a className={currentPath === legalRoutes.founding ? 'active' : ''} aria-current={currentPath === legalRoutes.founding ? 'page' : undefined} href={getLegalHref(legalRoutes.founding, returnPath)} onClick={(event) => navigate(event, getLegalHref(legalRoutes.founding, returnPath))}>Founding 100</a></nav></div></header><article className="legal-card"><h1>{title}</h1>{children}</article><footer className="legal-footer"><a href="/">Make every bite calculated.</a><span>© 2026 Calorie’d</span></footer></main>
 }
 
 export function PrivacyPage() {
-  return (
-    <LegalLayout currentPath={legalRoutes.privacy} title="Privacy Policy">
-      <p>This draft describes the information Calorie’d Version 2 collects and how the current application uses it. It is based on the current implementation and is pending owner and legal review.</p>
-
-      <h2>Who operates Calorie’d</h2>
-      <p>Calorie’d is operated by an independent developer. <strong>Operator legal name, registered address, and Data Protection Officer details, if applicable:</strong> pending owner confirmation. The official support and privacy contact is <a href="mailto:hellocaloried@gmail.com">hellocaloried@gmail.com</a>.</p>
-
-      <h2>Information collected</h2>
-      <p>When you create an account, Calorie’d receives your email address for authentication through Supabase Auth. The application does not store your password in its own tables. You may choose a display name, including a nickname; a real name, age, height, or weight is not required or collected as profile information.</p>
-      <p>You may also enter food and nutrition information, including food name, date, meal category, serving size, serving unit, calories, protein, carbohydrates, and fat. Nutrition goals include daily calories, protein, carbohydrates, and fat targets.</p>
-
-      <h2>Guest data and account data</h2>
-      <p>Guest food entries, profile information, and nutrition goals are stored in your browser’s localStorage. Guest data does not automatically follow you to another browser or device.</p>
-      <p>When you sign in, account profile data, nutrition goals, and food entries are stored with your Calorie’d account in Supabase. You can optionally preview and import eligible guest data. The import uses source identifiers to avoid importing the same guest food record twice and does not delete the original browser data.</p>
-
-      <h2>How information is used</h2>
-      <ul>
-        <li>To create and authenticate your account.</li>
-        <li>To save, display, edit, and delete your food entries.</li>
-        <li>To display your profile, nutrition goals, dashboard, food history, and manually entered nutrition summaries.</li>
-        <li>To send account confirmation and password-recovery messages.</li>
-        <li>To administer the Founding 100 program when it is open.</li>
-        <li>To respond to privacy or support requests sent to the official contact.</li>
-      </ul>
-
-      <h2>Service providers</h2>
-      <p>Current infrastructure uses Supabase for authentication and cloud database services, Vercel for hosting and delivery, and Brevo for transactional email delivery. Brevo may process email delivery events and, depending on the configured email-tracking settings, may process open or click events. The owner must confirm the actual Brevo tracking configuration before publication.</p>
-
-      <h2>Cookies, analytics, and tracking</h2>
-      <p>The application does not create its own cookies, use sessionStorage, or include an analytics or advertising SDK. It uses browser localStorage for guest data and authentication persistence. Hosting, authentication, database, and email providers may maintain their own operational logs under their respective terms and policies.</p>
-
-      <h2>Nutrition information is manual</h2>
-      <p>Calorie’d is a manual nutrition tracking tool, not a medical service. You enter food and nutrition records and define your own nutrition goals. Calorie’d calculates totals, remaining calories, progress, and seven-day history from those records. It does not provide personalized dietary recommendations, medical advice, diagnosis, or treatment.</p>
-
-      <h2>Retention and deletion</h2>
-      <p>Guest data remains in browser storage until it is cleared or overwritten. Authenticated data is retained as necessary to operate the service and meet applicable legal obligations. Authenticated food entries can be deleted individually in the Food Log. There is currently no self-service account deletion, profile deletion, nutrition-goal deletion, or data-export feature in the application.</p>
-      <p>The specific retention periods and procedures for Supabase data, authentication records, provider logs, transactional email records, backups, and legal records remain subject to owner and legal review.</p>
-
-      <h2>Your privacy rights</h2>
-      <p>Subject to applicable law, including the Philippine Data Privacy Act of 2012 and its implementing rules, data subjects may have rights to be informed, access, correct, object to certain processing, request erasure or blocking where applicable, request data portability, and file a complaint with the National Privacy Commission. Requests may require reasonable identity verification and may be subject to lawful limitations.</p>
-      <p>To submit a privacy request for account deletion, data access, or correction, email <a href="mailto:hellocaloried@gmail.com">hellocaloried@gmail.com</a>. Requests are subject to identity verification and applicable legal limitations. The application does not currently provide self-service deletion or export controls.</p>
-
-      <h2>Owner decisions required before publication</h2>
-      <ul>
-        <li>Operator legal name and registered address.</li>
-        <li>Whether a Data Protection Officer is required and, if so, the applicable details.</li>
-        <li>Confirmed lawful bases and consent wording.</li>
-        <li>Confirmed Brevo open/click tracking configuration.</li>
-        <li>Retention periods and deletion procedures for application data and provider records.</li>
-        <li>Final legal review for Philippine and any other applicable jurisdictions.</li>
-      </ul>
-    </LegalLayout>
-  )
+  return <LegalLayout currentPath={legalRoutes.privacy} title="Privacy Policy">
+    <p><strong>Effective date:</strong> {effectiveDate}</p>
+    <p>Calorie’d is an independently operated platform in the Philippines, operated by Calorie’d Team. Privacy requests may be sent to {contact}.</p>
+    <h2>Information collected</h2>
+    <p>Guest use may store food entries, nutrition goals, a chosen display name or nickname, and guest-import metadata in your browser. Food entries may include food name, date, meal category, serving size, serving unit, calories, protein, carbohydrates, and fat. Nutrition goals may include daily calorie, protein, carbohydrate, and fat targets.</p>
+    <p>Authenticated use processes your email address, account identifier, email-verification and account-security status, chosen display name or nickname, food entries, and nutrition goals. Calorie’d does not collect age, birthday, height, weight, or real-name information as account-profile fields, and does not store passwords in its own application tables.</p>
+    <h2>Adults aged 18 and above</h2>
+    <p>Calorie’d is intended for adults aged 18 and above through self-declaration. Calorie’d does not collect or verify age.</p>
+    <h2>Purposes and lawful bases</h2>
+    <p>Calorie’d uses information to provide accounts, email verification, password recovery, food logging, nutrition goals, calculations, guest import, Founding 100 administration, support, security, abuse prevention, troubleshooting, and service operation.</p>
+    <p>Depending on the activity, processing is based on providing the requested service, your choice to enter and store information, legitimate interests in security and service operation, or applicable legal obligations. Where applicable law requires consent for a particular communication or tracking activity, Calorie’d will use the required consent mechanism.</p>
+    <h2>Guest storage and import</h2>
+    <p>Guest data is stored in browser local storage and does not automatically follow you to another browser or device. If you sign in, Calorie’d may show an import preview. You choose whether to copy eligible guest food entries, profile information, and nutrition goals. Importing does not automatically delete the original browser data.</p>
+    <h2>Cloud storage and safeguards</h2>
+    <p>Authenticated data is stored with Supabase. Production Supabase database processing is configured in Sydney, Australia (ap-southeast-2). Calorie’d uses authenticated access controls, account ownership checks, and database row-level security policies. Supabase Auth handles password authentication.</p>
+    <h2>Service providers and international processing</h2>
+    <p>Supabase provides authentication and cloud database services. Vercel provides hosting and delivery, with Function Region configured as iad1 in the United States. This does not mean all Vercel hosting, operational, support, or infrastructure data is processed exclusively there. Brevo provides transactional email delivery and anonymous email-engagement measurement. These providers may process information outside the Philippines under their own terms, policies, security practices, and processing arrangements.</p>
+    <h2>Email engagement tracking</h2>
+    <p>Brevo anonymous email-engagement tracking is enabled. Depending on the message and configuration, delivery, bounce, complaint, open, or click activity may be measured. Calorie’d does not use email engagement data to create nutrition profiles or make medical decisions.</p>
+    <h2>Cookies, analytics, and operational logs</h2>
+    <p>The current application source does not include Vercel Web Analytics or an advertising analytics SDK. Calorie’d uses browser local storage for guest data and related import information. Hosting, authentication, database, and email providers may use operational technologies and maintain logs necessary to deliver, secure, troubleshoot, and measure their services.</p>
+    <h2>Retention and deletion</h2>
+    <p>Guest data remains in browser storage until it is cleared, overwritten, or removed by the user or browser. Authenticated data is retained as necessary to provide the service, operate security controls, administer Founding 100 benefits, respond to requests, prevent abuse, comply with law, and maintain operational records.</p>
+    <p>Food entries can be deleted individually. Account deletion requests are handled manually by email after identity verification. Deleting an account removes account-owned profile, nutrition-goal, food-entry, and entitlement records under the current database relationships. Founding 100 verification and allocation history may retain de-identified operational records needed to preserve allocation integrity; deleting an account does not reopen an allocated slot.</p>
+    <p>Supabase Free plan scheduled project backups are not enabled. Calorie’d does not state provider retention periods that it has not independently confirmed. Provider logs, email events, security records, and other operational records may remain according to applicable provider policies and legal requirements.</p>
+    <h2>Privacy rights and requests</h2>
+    <p>Subject to applicable law, you may have rights to be informed, access, correction, objection, erasure or blocking where applicable, data portability where applicable, withdrawal of consent where applicable, and complaint or other remedies available under law.</p>
+    <p>Send access, correction, deletion, or other privacy requests to {contact}. Requests are handled manually with identity verification. Calorie’d targets completion within 30 days, subject to applicable legal deadlines, request complexity, verification, and lawful limitations. Guest data stored only in your browser may not be accessible to Calorie’d.</p>
+    <h2>Manual nutrition tracker</h2>
+    <p>Calorie’d is a manual nutrition tracker, not a medical service. It does not provide medical advice, diagnosis, treatment, or personalized healthcare recommendations.</p>
+  </LegalLayout>
 }
 
 export function TermsPage() {
-  return (
-    <LegalLayout currentPath={legalRoutes.terms} title="Terms of Service">
-      <p>These draft terms describe the current Calorie’d Version 2 service and are pending owner and legal review.</p>
-
-      <h2>Using Calorie’d</h2>
-      <p>Calorie’d provides a manual tool for recording food entries, user-defined nutrition goals, a user-chosen display name, and related summaries. Version 2 remains free for everyone. You are responsible for the accuracy of information you enter and for maintaining access to your account.</p>
-
-      <h2>Manual nutrition tracking</h2>
-      <p>You enter calories and optional macros for the serving amount you select. Calorie’d calculates totals and progress from your entries; it does not automatically determine nutrition content and is not a medical service. Do not rely on the service as a substitute for professional medical or dietary advice.</p>
-
-      <h2>Guest and account data</h2>
-      <p>Guest data is stored in the browser. Account data is stored with your Calorie’d account. Optional guest import can copy eligible guest records into an account and is designed to avoid duplicate food imports.</p>
-
-      <h2>Account and service availability</h2>
-      <p>You must use an email address you control and keep your account credentials confidential. The owner must confirm the final rules for account suspension, termination, service changes, acceptable use, dispute handling, governing law, and liability before publication. No additional policies are being invented in this draft.</p>
-
-      <h2>Privacy</h2>
-      <p>Use of Calorie’d is also subject to the <a href={legalRoutes.privacy}>Privacy Policy</a>, which remains pending owner review.</p>
-
-      <h2>Contact and owner decisions</h2>
-      <p>Support and privacy requests may be sent to <a href="mailto:hellocaloried@gmail.com">hellocaloried@gmail.com</a>. Calorie’d is operated by an independent developer; the operator’s legal name and address remain pending confirmation. These Terms are governed by the laws of the Philippines, subject to final legal review. The effective date, dispute process, warranty language, and final limitation-of-liability language also require confirmation before publication.</p>
-    </LegalLayout>
-  )
+  return <LegalLayout currentPath={legalRoutes.terms} title="Terms of Service">
+    <p><strong>Effective date:</strong> {effectiveDate}</p>
+    <p>These Terms govern use of Calorie’d at <a href="https://caloried.site">caloried.site</a>. Calorie’d is independently operated in the Philippines by Calorie’d Team. By using the service, you agree to these Terms and the <a href={legalRoutes.privacy}>Privacy Policy</a>.</p>
+    <h2>Eligibility</h2><p>Calorie’d is intended for adults aged 18 and above. By using Calorie’d, you declare that you are at least 18. Calorie’d does not collect or verify age, birthday, height, weight, or real-name information.</p>
+    <h2>The service</h2><p>Calorie’d is a free manual nutrition tracker for recording food information, setting user-defined nutrition goals, viewing calculated totals and history, using guest storage, creating an account, and importing eligible guest data. Version 2 remains free for everyone.</p>
+    <h2>Manual nutrition information</h2><p>You are responsible for information you enter. Calorie’d does not independently verify nutrition values and is not a medical service or substitute for professional medical or dietary advice.</p>
+    <h2>Accounts and acceptable use</h2><p>Use an email address you control and protect your credentials. Do not access another person’s account or data, bypass security, disrupt the service, upload malicious code, violate law or rights, interfere with Founding 100 allocation, or misrepresent eligibility.</p>
+    <h2>Availability and account closure</h2><p>Calorie’d may modify, suspend, or discontinue features for maintenance, security, legal, abuse-prevention, or operational reasons. You may stop using the service or request account deletion by contacting {contact}. Calorie’d may restrict access for abuse, fraud, security threats, unlawful activity, Terms violations, or legal requirements.</p>
+    <h2>Privacy</h2><p>Information processing is described in the <a href={legalRoutes.privacy}>Privacy Policy</a>.</p>
+    <h2>Disclaimers and liability</h2><p>To the extent permitted by Philippine law, Calorie’d is provided on an “as available” basis and does not guarantee uninterrupted, complete, accurate, or error-free operation. Nothing in these Terms excludes rights or remedies that cannot lawfully be excluded or limited.</p><p>To the extent permitted by law, Calorie’d Team is not responsible for indirect, incidental, special, consequential, or punitive loss arising from use of the service. This does not exclude liability that cannot legally be excluded or limited.</p>
+    <h2>Governing law and contact</h2><p>These Terms are governed by the laws of the Philippines. Disputes are subject to courts or tribunals with proper jurisdiction in the Philippines, subject to mandatory rights and remedies. Questions may be sent to {contact}.</p>
+  </LegalLayout>
 }
 
 export function FoundingTermsPage() {
-  return (
-    <LegalLayout currentPath={legalRoutes.founding} title="Founding 100 Membership Terms">
-      <p>These draft terms describe the approved Founding 100 promise and current allocation logic. They are pending owner and legal review.</p>
-
-      <h2>Program size and eligibility</h2>
-      <p>There are a maximum of 100 eligible Founding 100 memberships. To qualify, an account must be registered and its email must be verified while Founding 100 enrollment is open. Registration or verification outside the open enrollment window does not qualify under the current program logic.</p>
-
-      <h2>Allocation</h2>
-      <p>Eligible accounts are considered in email-verification order. Allocation is performed by the server-side membership worker and may take several minutes because of processing delay and concurrency handling. The availability counter is advisory only and does not reserve a membership.</p>
-      <p>Once all 100 memberships have been allocated, later eligible accounts are not allocated a Founding 100 membership. Deleting an account does not restore or reopen an allocated slot.</p>
-
-      <h2>Benefit</h2>
-      <p>A qualifying account receives lifetime access to all future Calorie’d premium features without subscription fees. Version 2 remains free for everyone.</p>
-      <p>The membership benefit is associated with the qualifying Calorie’d account. Membership is non-transferable and cannot be moved to another account. Account deletion does not restore or reopen the allocated founding slot. The owner must approve any final account recovery, fraud, abuse, suspension, or post-allocation revocation policy before publication.</p>
-
-      <h2>Program administration</h2>
-      <p>The current implementation records email-verification events, allocates each slot once, prevents duplicate entitlements, and excludes accounts that are administratively listed as ineligible before allocation. No additional revocation rules are stated here because none are implemented or approved in the current project.</p>
-
-      <h2>Owner decisions required before publication</h2>
-      <ul>
-        <li>Operator legal name and address.</li>
-        <li>Membership-support contact confirmation; the current official contact is <a href="mailto:hellocaloried@gmail.com">hellocaloried@gmail.com</a>.</li>
-        <li>Effective date and governing-law language.</li>
-        <li>Final policy for account recovery, transfer requests, fraud, abuse, suspension, and any post-allocation revocation.</li>
-        <li>Final legal review of the lifetime premium promise.</li>
-      </ul>
-      <p>For privacy details, see the <a href={legalRoutes.privacy}>Privacy Policy</a>. General service rules are in the <a href={legalRoutes.terms}>Terms of Service</a>.</p>
-    </LegalLayout>
-  )
+  return <LegalLayout currentPath={legalRoutes.founding} title="Founding 100 Membership Terms">
+    <p><strong>Effective date:</strong> {effectiveDate}</p>
+    <p>These Terms apply to the Calorie’d Founding 100 program. Version 2 remains free for everyone.</p>
+    <h2>Program limit and eligibility</h2><p>The program is limited to a maximum of 100 memberships. To qualify, you must register a Calorie’d account, verify its email, and complete registration and verification while enrollment is open. Registration or verification outside the enrollment window does not qualify.</p>
+    <h2>Allocation</h2><p>Eligible accounts are considered in email-verification order. Server-side processing may take time after verification. The availability counter is advisory and does not reserve a membership. After all 100 memberships are allocated, later eligible accounts do not receive a membership.</p>
+    <h2>Lifetime premium benefit</h2><p>A qualifying account receives lifetime access to all future Calorie’d premium features without subscription fees. The benefit is associated with the qualifying account.</p>
+    <h2>Non-transferability and deletion</h2><p>Membership may not be sold, assigned, transferred, exchanged, or moved to another account. Deleting an account does not restore, reopen, or reassign an allocated slot and may permanently end access to the benefit.</p>
+    <h2>Program administration</h2><p>Calorie’d may maintain records needed to verify eligibility, process allocation, prevent duplicate memberships, and address fraud or abuse. These records are handled according to the <a href={legalRoutes.privacy}>Privacy Policy</a>.</p>
+    <h2>Contact</h2><p>Founding 100 questions may be sent to {contact}.</p>
+  </LegalLayout>
 }

@@ -3,7 +3,7 @@ import { authErrorMessage } from '../src/auth/authErrors'
 
 describe('authentication error messages', () => {
   it('uses action-specific sign-in messaging for invalid credentials', () => {
-    expect(authErrorMessage('sign in', { status: 400, error_code: 'invalid_credentials' })).toBe('We could not log you in. Check your email and password and try again.')
+    expect(authErrorMessage('sign in', { status: 400, error_code: 'invalid_credentials' })).toBe('Incorrect email or password. Please try again.')
   })
 
   it('does not use password-reset wording for account creation errors', () => {

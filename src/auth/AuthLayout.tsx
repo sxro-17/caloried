@@ -7,7 +7,7 @@ function AuthLayout({ title, eyebrow, description, legalLinks = false, children 
   return (
     <main className="auth-page">
       <Logo className="auth-logo" size="auth" href="/" aria-label="Back to Calorie’d home" />
-      <section className="auth-card" aria-labelledby="auth-title">
+      <section className={`auth-card ${title === 'Create an account' ? 'auth-card-signup' : ''}`} aria-labelledby="auth-title">
         <p className="auth-eyebrow">{eyebrow}</p>
         <h1 id="auth-title">{title}</h1>
         <p className="auth-description">{description}</p>

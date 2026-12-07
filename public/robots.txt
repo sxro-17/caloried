@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /food-log
+Disallow: /history
+Disallow: /profile
+Disallow: /settings
+Disallow: /help
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /update-password
+Disallow: /verify-email
+
+Sitemap: https://caloried.site/sitemap.xml

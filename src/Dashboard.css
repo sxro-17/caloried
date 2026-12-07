@@ -44,6 +44,7 @@
 .account-dropdown-item.account-dropdown-logout { border-radius: 0 0 7px 7px; border-top: 1px solid #e8eee9; margin-top: 6px; }
 .account-dropdown-logout:hover, .account-dropdown-logout:focus-visible { background: #fff4f3; }
 @media (max-width: 650px) { .account-dropdown { min-width: 0; width: 100%; } }
+.dashboard-sidebar.menu-open { max-height: 100vh; overflow-y: auto; overscroll-behavior: contain; }.dashboard-sidebar.menu-open .account-menu { position: static; }.dashboard-sidebar.menu-open .account-dropdown { bottom: auto; left: auto; position: static; transform-origin: top; width: 100%; }
 .guest-account-dropdown { opacity: 0; pointer-events: none; transform: translateY(5px) scale(.98); transition: opacity .16s ease, transform .16s ease, visibility .16s ease; visibility: hidden; }
 .guest-account-dropdown.is-visible { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); visibility: visible; }
 .account-dropdown:not(.guest-account-dropdown) .account-dropdown-item.account-dropdown-logout { border-radius: 0 0 7px 7px; border-top: 1px solid #e8eee9; margin-top: 6px; }

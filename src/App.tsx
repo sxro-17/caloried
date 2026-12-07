@@ -19,6 +19,7 @@ const Login = lazy(() => import('./Login'))
 const Signup = lazy(() => import('./Signup'))
 const ForgotPassword = lazy(() => import('./ForgotPassword'))
 const UpdatePassword = lazy(() => import('./UpdatePassword'))
+const EmailVerification = lazy(() => import('./EmailVerification'))
 
 const features = [
   { title: 'Track Calories', description: 'Keep track of your daily calorie intake and stay on top of your goals.' },
@@ -161,11 +162,38 @@ function AppRoutes() {
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
+  useEffect(() => {
+    const publicMeta: Record<string, { title: string; description: string }> = {
+      '/': { title: 'Calorie’d — Free Calorie & Nutrition Tracker', description: 'Calorie’d is a free, manual calorie and nutrition tracker for logging meals, setting goals, and understanding your daily intake.' },
+      '/privacy': { title: 'Privacy Policy — Calorie’d', description: 'Learn how Calorie’d handles guest data, account information, nutrition entries, privacy requests, and service providers.' },
+      '/terms': { title: 'Terms of Service — Calorie’d', description: 'Review the terms for using Calorie’d, a free manual calorie and nutrition tracker for adults 18 and above.' },
+      '/founding-terms': { title: 'Founding 100 Terms — Calorie’d', description: 'Review the eligibility, allocation, non-transferability, and lifetime premium terms for Calorie’d Founding 100.' },
+    }
+    const metadata = publicMeta[pathname]
+    const title = metadata?.title ?? 'Calorie’d — Calorie & Nutrition Tracker'
+    const description = metadata?.description ?? 'Calorie’d is a free, manual calorie and nutrition tracker.'
+    const robots = metadata ? 'index,follow' : 'noindex,nofollow'
+    document.title = title
+    function setMeta(selector: string, attribute: string, value: string) {
+      let element = document.head.querySelector<HTMLMetaElement>(selector)
+      if (!element) { element = document.createElement('meta'); element.setAttribute(attribute, selector.includes('property=') ? selector.split('"')[1] : selector.split('"')[1]); document.head.appendChild(element) }
+      element.setAttribute('content', value)
+    }
+    setMeta('meta[name="description"]', 'name', description)
+    setMeta('meta[name="robots"]', 'name', robots)
+    setMeta('meta[property="og:title"]', 'property', title)
+    setMeta('meta[property="og:description"]', 'property', description)
+    setMeta('meta[property="og:url"]', 'property', `https://caloried.site${pathname === '/' ? '/' : pathname}`)
+    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical) }
+    canonical.href = `https://caloried.site${pathname === '/' ? '/' : pathname}`
+  }, [pathname])
   let route = <LandingPage />
   if (pathname === '/login') route = <Login />
   else if (pathname === '/signup') route = <Signup />
   else if (pathname === '/forgot-password') route = <ForgotPassword />
   else if (pathname === '/update-password') route = <UpdatePassword />
+  else if (pathname === '/verify-email') route = <EmailVerification />
   else if (pathname === '/dashboard') route = <Dashboard />
   else if (pathname === '/food-log') route = <FoodLog />
   else if (pathname === '/history') route = <History />
