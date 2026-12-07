@@ -175,8 +175,12 @@ describeDisposable('founding membership concurrency', () => {
     userIds.push(unresolvedUserId)
     userEmails.set(unresolvedUserId, unresolvedEmail)
     const unresolvedClient = await signInAs(unresolvedUserId)
-    const { error: unconfirmError } = await admin.auth.admin.updateUserById(unresolvedUserId, { email_confirm: false })
-    if (unconfirmError) throw unconfirmError
+    const unconfirmedEmail = `founding-unresolved-unconfirmed-${Date.now()}@example.test`
+    const unconfirmResponse = await admin.auth.admin.updateUserById(unresolvedUserId, { email: unconfirmedEmail, email_confirm: false })
+    if (unconfirmResponse.error || !unconfirmResponse.data.user) throw unconfirmResponse.error ?? new Error('Unresolved fixture update did not return a user.')
+    const actualUser = await admin.auth.admin.getUserById(unresolvedUserId)
+    if (actualUser.error || !actualUser.data.user) throw actualUser.error ?? new Error('Unresolved fixture could not be reloaded.')
+    expect(actualUser.data.user.email_confirmed_at).toBeNull()
     const unresolvedStatus = await unresolvedClient.rpc('get_my_founding_membership_status')
     expect(unresolvedStatus.error).toBeNull()
     expect(unresolvedStatus.data).toEqual([{ status: 'unresolved', reason: 'email_not_verified' }])
