@@ -14,4 +14,8 @@ describe('authentication error messages', () => {
     expect(authErrorMessage('sign up', { status: 429 })).toContain('Too many authentication attempts')
     expect(authErrorMessage('password reset', { status: 500 })).toContain('temporarily unavailable')
   })
+
+  it('explains when a new password matches the current password', () => {
+    expect(authErrorMessage('password update', { status: 422, code: 'same_password' })).toBe('Your new password must be different from your current password.')
+  })
 })
