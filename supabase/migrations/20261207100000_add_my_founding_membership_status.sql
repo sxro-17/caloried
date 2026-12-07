@@ -116,5 +116,5 @@ begin
 end;
 $$;
 
-revoke all on function public.get_my_founding_membership_status() from public, anon, authenticated;
+revoke all on function public.get_my_founding_membership_status() from public, anon, authenticated, service_role;
 grant execute on function public.get_my_founding_membership_status() to authenticated;
