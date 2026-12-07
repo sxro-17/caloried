@@ -3,7 +3,7 @@
 
 begin;
 
-select plan(34);
+select plan(38);
 
 select is(
   (select relrowsecurity from pg_catalog.pg_class where oid = 'public.founding_program_config'::regclass),
@@ -61,6 +61,10 @@ select is(has_function_privilege('anon', 'public.run_founding_membership_worker(
 select is(has_function_privilege('authenticated', 'public.run_founding_membership_worker()', 'EXECUTE'), false, 'Authenticated users cannot run membership worker');
 select is(has_function_privilege('service_role', 'public.run_founding_membership_worker()', 'EXECUTE'), true, 'Service role can run membership worker');
 select is(has_function_privilege('anon', 'public.get_founding_program_status()', 'EXECUTE'), true, 'Anonymous users may read aggregate status');
+select is(has_function_privilege('anon', 'public.get_my_founding_membership_status()', 'EXECUTE'), false, 'Anonymous users cannot read personal membership status');
+select is(has_function_privilege('authenticated', 'public.get_my_founding_membership_status()', 'EXECUTE'), true, 'Authenticated users may read only their personal membership status');
+select is((select count(*)::integer from pg_catalog.pg_proc where oid = 'public.get_my_founding_membership_status()'::regprocedure and pronargs = 0), 1, 'Personal membership status has no client-supplied user id');
+select is(has_function_privilege('service_role', 'public.get_my_founding_membership_status()', 'EXECUTE'), false, 'Personal membership status is not granted to service role by this migration');
 
 select is(
   (select count(*)::integer from pg_catalog.pg_constraint where conname = 'founding_slot_consistency'),
