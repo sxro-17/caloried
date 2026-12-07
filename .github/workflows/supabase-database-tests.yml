@@ -54,24 +54,35 @@ jobs:
       - name: Reset the disposable database and apply local fixtures
         run: supabase db reset
 
-      - name: Export locally generated service-role credentials
+      - name: Export locally generated Supabase test credentials
         shell: bash
         run: |
           set -euo pipefail
           service_role_key="$(supabase status -o env | awk -F= '$1 == "SERVICE_ROLE_KEY" {print substr($0, index($0, "=") + 1); exit}')"
+          anon_key="$(supabase status -o env | awk -F= '$1 == "ANON_KEY" {print substr($0, index($0, "=") + 1); exit}')"
           service_role_key="${service_role_key//$'\r'/}"
           service_role_key="${service_role_key#\"}"
           service_role_key="${service_role_key%\"}"
           service_role_key="${service_role_key#\'}"
           service_role_key="${service_role_key%\'}"
+          anon_key="${anon_key//$'\r'/}"
+          anon_key="${anon_key#\"}"
+          anon_key="${anon_key%\"}"
+          anon_key="${anon_key#\'}"
+          anon_key="${anon_key%\'}"
           test -n "$service_role_key"
           [[ "$service_role_key" == ey*.*.* ]]
           [[ "$service_role_key" != *[!A-Za-z0-9._-]* ]]
+          test -n "$anon_key"
+          [[ "$anon_key" == ey*.*.* ]]
+          [[ "$anon_key" != *[!A-Za-z0-9._-]* ]]
           echo "::add-mask::$service_role_key"
+          echo "::add-mask::$anon_key"
           {
             echo "FOUNDING_TEST_DISPOSABLE=true"
             echo "FOUNDING_TEST_SUPABASE_URL=http://127.0.0.1:54321"
             echo "FOUNDING_TEST_SUPABASE_SERVICE_ROLE_KEY=$service_role_key"
+            echo "FOUNDING_TEST_SUPABASE_ANON_KEY=$anon_key"
           } >> "$GITHUB_ENV"
 
       - name: Verify the test target is local-only
@@ -81,6 +92,8 @@ jobs:
           test "$FOUNDING_TEST_DISPOSABLE" = "true"
           test "$FOUNDING_TEST_SUPABASE_URL" = "http://127.0.0.1:54321"
           test -n "$FOUNDING_TEST_SUPABASE_SERVICE_ROLE_KEY"
+          test -n "$FOUNDING_TEST_SUPABASE_ANON_KEY"
+          [[ "$FOUNDING_TEST_SUPABASE_ANON_KEY" == ey*.*.* ]]
 
       - name: Run user-data and Founding 100 RLS tests
         run: |
