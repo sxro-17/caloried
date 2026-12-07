@@ -61,12 +61,16 @@ export function requireCount(label: string, response: SetupResponse) {
 
 describeDisposable('founding membership concurrency', () => {
   let admin: SupabaseClient
+  let anonKey: string
   const userIds: string[] = []
+  const userEmails = new Map<string, string>()
+  const testPassword = 'FoundingTestPassword123!'
 
   beforeAll(async () => {
     const url = process.env.FOUNDING_TEST_SUPABASE_URL
     const key = process.env.FOUNDING_TEST_SUPABASE_SERVICE_ROLE_KEY
-    if (!url || !key) throw new Error('Disposable Founding 100 test variables are missing.')
+    anonKey = process.env.FOUNDING_TEST_SUPABASE_ANON_KEY ?? ''
+    if (!url || !key || !anonKey) throw new Error('Disposable Founding 100 test variables are missing.')
     assertLocalTestUrl(url)
     assertServiceRoleKey(key)
     admin = createClient(url, key.trim(), { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } })
@@ -122,17 +126,28 @@ describeDisposable('founding membership concurrency', () => {
       const batchSize = Math.min(creationBatchSize, 101 - batchStart)
       await Promise.all(Array.from({ length: batchSize }, async (_, offset) => {
         const index = batchStart + offset
+        const email = `founding-concurrency-${Date.now()}-${index}@example.test`
         const userResponse = await runSetupOperation(`create eligible test user ${index + 1}`, () => admin.auth.admin.createUser({
-          email: `founding-concurrency-${Date.now()}-${index}@example.test`,
-          password: 'FoundingTestPassword123!',
+          email,
+          password: testPassword,
           email_confirm: true,
         }))
         const user = (userResponse.data as { user?: { id: string } } | null)?.user
         if (!user) throw new Error(`Test user ${index + 1} was not created.`)
         userIds.push(user.id)
+        userEmails.set(user.id, email)
       }))
     }
   }, 30000)
+
+  async function signInAs(userId: string) {
+    const email = userEmails.get(userId)
+    if (!email) throw new Error(`No test email recorded for ${userId}.`)
+    const client = createClient(process.env.FOUNDING_TEST_SUPABASE_URL!, anonKey, { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } })
+    const { error } = await client.auth.signInWithPassword({ email, password: testPassword })
+    if (error) throw error
+    return client
+  }
 
   afterAll(async () => {
     if (!admin || userIds.length === 0) return
@@ -148,6 +163,11 @@ describeDisposable('founding membership concurrency', () => {
   }, 30000)
 
   it('allocates exactly 100 slots under concurrent worker calls and rejects the 101st', async () => {
+    const pendingClient = await signInAs(userIds[0])
+    const pendingStatus = await pendingClient.rpc('get_my_founding_membership_status')
+    expect(pendingStatus.error).toBeNull()
+    expect(pendingStatus.data).toEqual([{ status: 'pending', reason: 'awaiting_allocation' }])
+
     const workerResults = await Promise.all(
       Array.from({ length: 12 }, () => admin.rpc('process_founding_verification_events', { p_limit: 100 })),
     )
@@ -180,5 +200,16 @@ describeDisposable('founding membership concurrency', () => {
     expect(events.filter((event) => event.status === 'allocated')).toHaveLength(100)
     expect(events.filter((event) => event.status === 'skipped' && event.status_reason === 'program_full')).toHaveLength(1)
     expect(events.at(-1)).toMatchObject({ status: 'skipped', status_reason: 'program_full' })
+
+    const confirmedStatus = await pendingClient.rpc('get_my_founding_membership_status')
+    expect(confirmedStatus.data).toEqual([{ status: 'confirmed', reason: 'allocated' }])
+
+    const standardClient = await signInAs(userIds[100])
+    const standardStatus = await standardClient.rpc('get_my_founding_membership_status')
+    expect(standardStatus.data).toEqual([{ status: 'not_member', reason: 'program_full' }])
+
+    const crossAccountAttempt = await pendingClient.rpc('get_my_founding_membership_status', { user_id: userIds[100] })
+    expect(crossAccountAttempt.data).toBeNull()
+    expect(crossAccountAttempt.error).toBeTruthy()
   })
 })

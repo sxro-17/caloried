@@ -10,6 +10,21 @@ export type FoundingProgramStatus = {
   remaining_slots: number
 }
 
+export type FoundingMembershipStatus = {
+  status: 'confirmed' | 'pending' | 'not_member' | 'unresolved'
+  reason: string | null
+}
+
+export async function loadMyFoundingMembershipStatus() {
+  try {
+    const { data, error } = await supabase.rpc('get_my_founding_membership_status')
+    const result = Array.isArray(data) ? data[0] : data
+    return { status: (result as FoundingMembershipStatus | null) ?? null, error }
+  } catch (error) {
+    return { status: null, error }
+  }
+}
+
 export async function loadFoundingMembership() {
   try {
     const { data, error } = await supabase
