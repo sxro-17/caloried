@@ -3,7 +3,7 @@
 
 begin;
 
-select plan(38);
+select plan(40);
 
 select is(
   (select relrowsecurity from pg_catalog.pg_class where oid = 'public.founding_program_config'::regclass),
@@ -65,6 +65,33 @@ select is(has_function_privilege('anon', 'public.get_my_founding_membership_stat
 select is(has_function_privilege('authenticated', 'public.get_my_founding_membership_status()', 'EXECUTE'), true, 'Authenticated users may read only their personal membership status');
 select is((select count(*)::integer from pg_catalog.pg_proc where oid = 'public.get_my_founding_membership_status()'::regprocedure and pronargs = 0), 1, 'Personal membership status has no client-supplied user id');
 select is(has_function_privilege('service_role', 'public.get_my_founding_membership_status()', 'EXECUTE'), false, 'Personal membership status is not granted to service role by this migration');
+
+-- The SQL fixture creates users with confirmed email timestamps by default.
+-- Create a separate account and explicitly clear its confirmation fields in
+-- this isolated transaction so the unresolved branch is deterministic without
+-- trying to unconfirm an already-authenticated API user.
+update public.founding_program_config
+set enrollment_open = true,
+    opened_at = pg_catalog.clock_timestamp(),
+    closed_at = null
+where program_key = 'founding_100';
+select tests.create_supabase_user('membership-unverified@test.com');
+update auth.users
+set email_confirmed_at = null,
+    confirmed_at = null
+where email = 'membership-unverified@test.com';
+select tests.authenticate_as('membership-unverified@test.com');
+select is(
+  (select status from public.get_my_founding_membership_status()),
+  'unresolved',
+  'An authenticated unverified fixture returns unresolved status'
+);
+select is(
+  (select reason from public.get_my_founding_membership_status()),
+  'email_not_verified',
+  'An authenticated unverified fixture reports email_not_verified'
+);
+select tests.clear_authentication();
 
 select is(
   (select count(*)::integer from pg_catalog.pg_constraint where conname = 'founding_slot_consistency'),

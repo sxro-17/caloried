@@ -168,23 +168,6 @@ describeDisposable('founding membership concurrency', () => {
     expect(pendingStatus.error).toBeNull()
     expect(pendingStatus.data).toEqual([{ status: 'pending', reason: 'awaiting_allocation' }])
 
-    const unresolvedEmail = `founding-unresolved-${Date.now()}@example.test`
-    const unresolvedResponse = await admin.auth.admin.createUser({ email: unresolvedEmail, password: testPassword, email_confirm: true })
-    if (unresolvedResponse.error || !unresolvedResponse.data.user) throw unresolvedResponse.error ?? new Error('Unresolved fixture was not created.')
-    const unresolvedUserId = unresolvedResponse.data.user.id
-    userIds.push(unresolvedUserId)
-    userEmails.set(unresolvedUserId, unresolvedEmail)
-    const unresolvedClient = await signInAs(unresolvedUserId)
-    const unconfirmedEmail = `founding-unresolved-unconfirmed-${Date.now()}@example.test`
-    const unconfirmResponse = await admin.auth.admin.updateUserById(unresolvedUserId, { email: unconfirmedEmail, email_confirm: false })
-    if (unconfirmResponse.error || !unconfirmResponse.data.user) throw unconfirmResponse.error ?? new Error('Unresolved fixture update did not return a user.')
-    const actualUser = await admin.auth.admin.getUserById(unresolvedUserId)
-    if (actualUser.error || !actualUser.data.user) throw actualUser.error ?? new Error('Unresolved fixture could not be reloaded.')
-    expect(actualUser.data.user.email_confirmed_at).toBeNull()
-    const unresolvedStatus = await unresolvedClient.rpc('get_my_founding_membership_status')
-    expect(unresolvedStatus.error).toBeNull()
-    expect(unresolvedStatus.data).toEqual([{ status: 'unresolved', reason: 'email_not_verified' }])
-
     const workerResults = await Promise.all(
       Array.from({ length: 12 }, () => admin.rpc('process_founding_verification_events', { p_limit: 100 })),
     )
@@ -213,9 +196,9 @@ describeDisposable('founding membership concurrency', () => {
       .order('event_id', { ascending: true })
     if (eventError) throw eventError
 
-    expect(events).toHaveLength(102)
+    expect(events).toHaveLength(101)
     expect(events.filter((event) => event.status === 'allocated')).toHaveLength(100)
-    expect(events.filter((event) => event.status === 'skipped' && event.status_reason === 'program_full')).toHaveLength(2)
+    expect(events.filter((event) => event.status === 'skipped' && event.status_reason === 'program_full')).toHaveLength(1)
     expect(events.at(-1)).toMatchObject({ status: 'skipped', status_reason: 'program_full' })
 
     const confirmedStatus = await pendingClient.rpc('get_my_founding_membership_status')
